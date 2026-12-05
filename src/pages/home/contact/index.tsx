@@ -96,7 +96,7 @@ export const Contact: React.FC = () => {
               variant="label"
               className="mb-5 flex items-center gap-3 text-body-xs text-primary-200"
             >
-              <span aria-hidden="true">07</span>
+              <span aria-hidden="true">08</span>
               <span aria-hidden="true" className="h-px w-8 bg-primary-200/40" />
               <span>{t("contact.eyebrow")}</span>
             </Text>

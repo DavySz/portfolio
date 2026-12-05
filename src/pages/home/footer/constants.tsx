@@ -13,6 +13,7 @@ export const getLinks = (t: TFunction<"home", undefined>) => [
   { label: t("footer.links.about"), href: sectionHref("self") },
   { label: t("footer.links.career"), href: sectionHref("career") },
   { label: t("footer.links.services"), href: sectionHref("services") },
+  { label: t("footer.links.work"), href: sectionHref("work") },
   { label: t("footer.links.skills"), href: sectionHref("skills") },
   { label: t("footer.links.projects"), href: sectionHref("projects") },
   { label: t("footer.links.articles"), href: sectionHref("articles") },

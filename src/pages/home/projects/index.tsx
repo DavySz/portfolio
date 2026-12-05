@@ -9,7 +9,7 @@ export const Projects: React.FC = () => {
     <section id="projects" className="px-6 py-20 md:py-28">
       <div className="mx-auto w-full max-w-content">
         <SectionHeader
-          index="05"
+          index="06"
           eyebrow={t("projects.eyebrow")}
           title={t("projects.title")}
           description={t("projects.description")}

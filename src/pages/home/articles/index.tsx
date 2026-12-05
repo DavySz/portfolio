@@ -20,7 +20,7 @@ export const Articles: React.FC = () => {
     <section id="articles" className="px-6 py-20 md:py-28">
       <div className="mx-auto w-full max-w-content">
         <SectionHeader
-          index="06"
+          index="07"
           eyebrow={t("articles.eyebrow")}
           title={t("articles.title")}
           description={t("articles.description")}
