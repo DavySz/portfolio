@@ -10,8 +10,7 @@ export interface TextProps {
     | "subtle"
     | "accent"
     | "accentLight"
-    | "gradient"
-    | "gradientLight"
+    | "signal"
     | "white";
   align?: "left" | "center" | "right" | "justify";
   className?: string;

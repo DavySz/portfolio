@@ -175,3 +175,5 @@ através de `self`, `skills`, `projects` e `articles`. Decidir o que fazer com
 | 2026-09-21 | Davy pediu para remover a seção "Lendo um trace". Task 06 revertida em cima da 07; o código fica preservado no commit `d0c524b`. |
 | 2026-09-21 | Fora da série: leitor de artigos no próprio site, com os 8 textos de `Documents/artigos`. Branch `feat/articles-reader`. |
 | 2026-09-21 | Task 08 executada em `chore/experience-audit`. `REPORT.md` com números finais, correções aplicadas e checklist de aparelhos. Série encerrada. |
+| 2026-12-05 | Rebranding da landing (`feat/rebrand-landing`). Davy pediu opinião sincera sobre as cenas e delegou a decisão: `SignatureObject` removido (competia com retrato e título) e `LayeredStack` trocado por um diagrama de camadas em DOM na seção `self`, que funciona sem WebGL. Código preservado no `master` anterior à branch. |
+| 2026-12-05 | Na mesma branch, `TransactionFlow` também removido: com os cards opacos da nova seção Expertise, as partículas só apareciam nas margens, lidas como sujeira. O experience fica só com o `HeroBackground`. |

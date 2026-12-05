@@ -13,17 +13,51 @@
  *
  * Roda no `postbuild`, depois do Vite. Uso: yarn content:prerender
  */
-import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseCatalog, parseThumbImports } from "./lib/catalog.js";
+import {
+  appendToHead,
+  imagePreloadTag,
+  indexAssets,
+  languagePreloadScript,
+  setCanonical,
+  setMeta,
+  setTitle,
+  stripInjected,
+} from "./lib/markup.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const DIST = resolve(ROOT, "dist");
 const CATALOG = resolve(ROOT, "src/content/articles/index.ts");
+/** Gerado pelo Vite com `build.manifest`; apagado no fim deste script. */
+const MANIFEST = resolve(DIST, ".vite/manifest.json");
 
 /** Espelha `SITE_ORIGIN` de `src/shared/site.ts`; mudam juntos. */
 const SITE = "https://davysz.com";
 const AUTHOR = "Davy de Souza Assunção";
+
+/*
+ * Retrato do hero no desktop, o elemento LCP dali. Espelha o `<img>` de
+ * `src/pages/home/hero/index.tsx` (`ResponsiveImage` com `width={1000}` e
+ * `sizes="420px"`) e o `DESKTOP_QUERY` de `useMobile`: abaixo de 1280px o
+ * retrato nem é renderizado, e o preload seria download à toa.
+ */
+const HERO_IMAGE = {
+  src: "src/assets/user.webp",
+  half: "src/assets/user@half.webp",
+  width: 1000,
+  sizes: "420px",
+  media: "(min-width: 1280px)",
+};
+
+/** Os chunks de tradução que o `src/i18n` importa sob demanda. */
+const LOCALE_SOURCES = {
+  pt: ["src/pages/home/locales/pt.json", "src/components/locales/pt.json"],
+};
+/** Espelha `STORAGE_KEY` de `src/i18n/index.ts`. */
+const LANGUAGE_STORAGE_KEY = "davysz:language";
 
 /*
  * Conteúdo da 404.
@@ -40,122 +74,49 @@ const AUTHOR = "Davy de Souza Assunção";
 const NOT_FOUND = {
   title: "Page not found",
   description: "This address does not exist on davysz.com.",
-  markup: `<div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;font-family:Poppins,sans-serif;text-align:center;padding:1.5rem">
-      <p style="font-size:3.5rem;font-weight:700;margin:0;background:linear-gradient(to top right,#7947DF,#311961);-webkit-background-clip:text;background-clip:text;color:transparent">404</p>
-      <h1 style="font-size:1.5rem;font-weight:600;color:#111827;margin:0">Page not found</h1>
+  markup: `<div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;font-family:Inter,system-ui,sans-serif;background:#fbfafd;text-align:center;padding:1.5rem">
+      <p style="font-family:'Space Grotesk',Inter,sans-serif;font-size:4.5rem;font-weight:700;letter-spacing:-0.04em;margin:0;color:#7947DF">404</p>
+      <h1 style="font-size:1.5rem;font-weight:600;color:#0f0d1a;margin:0">Page not found</h1>
       <p style="color:#4B5563;margin:0;max-width:34rem;line-height:1.6">This address does not exist. It may have moved, or the link may be wrong.</p>
       <p lang="pt-BR" style="color:#4B5563;margin:0;max-width:34rem;line-height:1.6">Este endereço não existe. Ele pode ter mudado, ou o link pode estar errado.</p>
-      <a href="/" style="margin-top:1rem;border-radius:1.5rem;background:linear-gradient(to right,#7947DF,#311961);padding:.75rem 2rem;font-weight:600;color:#fff;text-decoration:none">Back to home</a>
+      <a href="/" style="margin-top:1rem;border-radius:999px;background:#7947DF;padding:.75rem 1.75rem;font-weight:600;color:#fff;text-decoration:none">Back to home</a>
     </div>`,
 };
 
-const escapeAttr = (value) =>
-  String(value)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-
-/**
- * Lê o catálogo direto do .ts por regex.
- *
- * Mesma abordagem do `build-feeds.js`: importar exigiria transpilar, e o
- * catálogo é um literal estável. Se ele virar algo dinâmico, os dois scripts
- * quebram juntos e de forma barulhenta — daí a checagem de contagem no fim.
- */
-const parseCatalog = async () => {
-  const source = await readFile(CATALOG, "utf8");
-  const body = source.slice(
-    source.indexOf("export const ARTICLES"),
-    source.indexOf("export const findArticle")
-  );
-
-  const blocks = body.split(/\n  \{\n/).slice(1);
-
-  return blocks.map((block) => {
-    const pick = (key) =>
-      block.match(new RegExp(`${key}:\\s*"((?:[^"\\\\]|\\\\.)*)"`))?.[1];
-    const lang = (code) => {
-      const start = block.indexOf(`${code}: {`);
-      if (start < 0) return {};
-      const chunk = block.slice(start, block.indexOf("},", start));
-      const grab = (key) =>
-        chunk.match(new RegExp(`${key}:\\s*\\n?\\s*"((?:[^"\\\\]|\\\\.)*)"`))?.[1];
-      return { title: grab("title"), excerpt: grab("excerpt"), tag: grab("tag") };
-    };
-
-    return {
-      slug: pick("slug"),
-      date: pick("date"),
-      thumb: block.match(/thumb:\s*\{\s*src:\s*(\w+)/)?.[1],
-      bodies: block.match(/bodies:\s*\[([^\]]*)\]/)?.[1] ?? "",
-      en: lang("en"),
-      pt: lang("pt"),
-    };
-  });
-};
-
-/**
- * Troca o conteúdo de uma meta que JÁ existe no HTML, ou a acrescenta.
- *
- * Trocar em vez de acrescentar é o que garante "cada meta uma vez por
- * página" — é o mesmo princípio de A15, agora no build.
- */
-const setMeta = (html, attr, name, content) => {
-  const pattern = new RegExp(
-    `<meta\\s+[^>]*${attr}="${name}"[^>]*>`,
-    "i"
-  );
-  const tag = `<meta ${attr}="${name}" content="${escapeAttr(content)}" />`;
-
-  if (pattern.test(html)) return html.replace(pattern, tag);
-  return html.replace("</head>", `    ${tag}\n  </head>`);
-};
-
-const setTitle = (html, title) =>
-  html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeAttr(title)}</title>`);
-
-const setCanonical = (html, href) => {
-  const tag = `<link rel="canonical" href="${escapeAttr(href)}" />`;
-  const pattern = /<link\s+rel="canonical"[^>]*>/i;
-  if (pattern.test(html)) return html.replace(pattern, tag);
-  return html.replace("</head>", `    ${tag}\n  </head>`);
-};
-
-/**
- * Descobre o nome com hash que o Vite deu a cada thumb.
- *
- * O catálogo importa `micro-thumb.webp`; no dist ele vira
- * `micro-thumb.W0WowYVi.webp`. Sem resolver isto o `og:image` do HTML
- * divergiria do que o `useSEO` monta em runtime — e a regra é que os dois
- * digam a mesma coisa para a mesma rota.
- */
-const buildThumbIndex = async () => {
-  const files = await readdir(resolve(DIST, "assets"));
-  const index = new Map();
-  for (const file of files) {
-    const base = file.replace(/\.[^.]+\.(webp|svg|png|jpe?g)$/i, "");
-    if (!index.has(base)) index.set(base, `/assets/${file}`);
+/** Arquivo servido de uma entrada do manifest do Vite, ou aborta. */
+const builtFile = (manifest, source) => {
+  const entry = manifest[source];
+  if (!entry?.file) {
+    console.error(`[content:prerender] ${source} não está no manifest do build`);
+    process.exit(1);
   }
-  return index;
+  return `/${entry.file}`;
 };
 
-/** Mapeia o identificador do import para o arquivo fonte, no catálogo. */
-const parseThumbImports = (source) => {
-  const map = new Map();
-  for (const m of source.matchAll(
-    /import\s+(\w+)\s+from\s+"[^"]*\/([^/"]+)\.(webp|svg|png|jpe?g)"/g
-  )) {
-    map.set(m[1], m[2]);
-  }
-  return map;
-};
+const manifest = JSON.parse(
+  await readFile(MANIFEST, "utf8").catch(() => {
+    console.error(
+      "[content:prerender] dist/.vite/manifest.json não existe — rode `yarn build`"
+    );
+    process.exit(1);
+  })
+);
 
-const shell = await readFile(resolve(DIST, "index.html"), "utf8");
+/* `stripInjected`: rodar este script duas vezes sobre o mesmo dist não
+   duplica o que ele acrescenta. */
+const shell = stripInjected(await readFile(resolve(DIST, "index.html"), "utf8"));
 const catalogSource = await readFile(CATALOG, "utf8");
 const thumbImports = parseThumbImports(catalogSource);
-const thumbIndex = await buildThumbIndex();
-const articles = await parseCatalog();
+const thumbIndex = indexAssets(await readdir(resolve(DIST, "assets")));
+const articles = parseCatalog(catalogSource);
+
+/* Pré-carregamento do português, para quem vai lê-lo. Vai na home e nos
+   artigos — qualquer entrada do site espera a tradução antes de pintar. */
+const languagePreload = languagePreloadScript({
+  storageKey: LANGUAGE_STORAGE_KEY,
+  language: "pt",
+  hrefs: LOCALE_SOURCES.pt.map((source) => builtFile(manifest, source)),
+});
 
 if (!articles.length || articles.some((a) => !a.slug || !a.en?.title)) {
   console.error("[content:prerender] catálogo ilegível — o formato mudou?");
@@ -168,6 +129,17 @@ if (!articles.length || articles.some((a) => !a.slug || !a.en?.title)) {
 let home = setCanonical(shell, `${SITE}/`);
 home = setMeta(home, "property", "og:url", `${SITE}/`);
 home = setMeta(home, "name", "twitter:url", `${SITE}/`);
+home = appendToHead(
+  home,
+  imagePreloadTag({
+    srcset:
+      `${builtFile(manifest, HERO_IMAGE.half)} ${HERO_IMAGE.width / 2}w, ` +
+      `${builtFile(manifest, HERO_IMAGE.src)} ${HERO_IMAGE.width}w`,
+    sizes: HERO_IMAGE.sizes,
+    media: HERO_IMAGE.media,
+  })
+);
+home = appendToHead(home, languagePreload);
 await writeFile(resolve(DIST, "index.html"), home);
 
 // --------------------------------------------------------------- artigos
@@ -202,6 +174,7 @@ for (const article of articles) {
   html = setMeta(html, "name", "twitter:title", `${text.title} | ${AUTHOR}`);
   html = setMeta(html, "name", "twitter:description", text.excerpt);
   html = setMeta(html, "name", "twitter:url", url);
+  html = appendToHead(html, languagePreload);
 
   const dir = resolve(DIST, "artigos", article.slug);
   await mkdir(dir, { recursive: true });
@@ -224,6 +197,9 @@ notFound = notFound.replace(
 // Sem o script do app: esta página não é a SPA, é uma página só.
 notFound = notFound.replace(/<script[^>]*type="module"[^>]*><\/script>/g, "");
 await writeFile(resolve(DIST, "404.html"), notFound);
+
+// O manifest só serve a este script; não precisa ser publicado.
+await rm(resolve(DIST, ".vite"), { recursive: true, force: true });
 
 console.log(
   `[content:prerender] ${articles.length} artigos + home + 404 em dist/`

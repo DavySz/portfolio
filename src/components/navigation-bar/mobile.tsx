@@ -3,6 +3,9 @@ import { Button } from "../button";
 import { ContactCta } from "../contact-cta";
 import { Toggle } from "../toggle";
 import { ThemeToggle } from "../theme-toggle";
+import { Wordmark } from "../wordmark";
+import { useGravityMode } from "../../hooks/useGravityMode/use-gravity-mode";
+import { setGravityActive } from "../../physics/gravity-mode";
 import { getLinks, SECTION_IDS } from "./constants";
 import { FiMenu } from "react-icons/fi";
 import type { IconType } from "react-icons";
@@ -18,8 +21,29 @@ import {
 
 const MENU_ID = "mobile-menu";
 const TRIGGER_ID = "mobile-menu-trigger";
-/** O conteúdo da página, que fica atrás do painel. */
+/** O conteúdo da página, que fica atrás do painel: o `<main>` e o rodapé,
+    que é irmão dele (landmark `contentinfo`). */
+const PAGE_CONTENT_SELECTOR = "#main-content, #main-content ~ footer";
 const PAGE_CONTENT_ID = "main-content";
+
+/**
+ * Para onde vai o foco quando um link do menu fecha o painel.
+ *
+ * Devolver ao hambúrguer, como no Esc, deixava quem usa teclado no topo da
+ * página depois de escolher uma seção lá embaixo (WCAG 2.4.3). A seção vira
+ * alvo de foco por programa (`tabindex="-1"`); se ela ainda não existe — o
+ * link saiu de um artigo e as seções da home são lazy —, o foco fica no
+ * `<main>`, que é onde a troca de rota já o deixou.
+ */
+const focusLanding = (id: string): void => {
+  const target = id ? document.getElementById(id) : null;
+  if (target) {
+    if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+    target.focus({ preventScroll: true });
+    return;
+  }
+  document.getElementById(PAGE_CONTENT_ID)?.focus({ preventScroll: true });
+};
 
 const FOCUSABLE = [
   "a[href]",
@@ -84,6 +108,9 @@ export const MobileNavigationBar: React.FC = () => {
      ficava desatualizado assim que a pessoa rolava a página. */
   const active = useActiveSection(SECTION_IDS, isHome);
   const panelRef = useRef<HTMLDivElement>(null);
+  /** Seção escolhida no menu; `null` quando o painel fechou de outro jeito. */
+  const landingRef = useRef<string | null>(null);
+  const gravity = useGravityMode();
 
   const toggleOptions = (): void => {
     setIsVisible((prev) => !prev);
@@ -104,6 +131,8 @@ export const MobileNavigationBar: React.FC = () => {
     event: React.MouseEvent<HTMLAnchorElement>,
     href: string
   ): void => {
+    const separator = href.indexOf("#");
+    landingRef.current = separator < 0 ? "" : href.slice(separator + 1);
     onMenuLinkClick(event, href);
     handleSelectOption();
   };
@@ -137,8 +166,10 @@ export const MobileNavigationBar: React.FC = () => {
     const panel = panelRef.current;
     if (!panel) return;
 
-    const content = document.getElementById(PAGE_CONTENT_ID);
-    content?.setAttribute("inert", "");
+    const content = [
+      ...document.querySelectorAll<HTMLElement>(PAGE_CONTENT_SELECTOR),
+    ];
+    content.forEach((element) => element.setAttribute("inert", ""));
 
     const focusables = (): HTMLElement[] =>
       [...panel.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
@@ -172,9 +203,14 @@ export const MobileNavigationBar: React.FC = () => {
 
     return () => {
       document.removeEventListener("keydown", onKeyDown);
-      content?.removeAttribute("inert");
-      // Fechar pelo botão, pelo Esc ou por um link devolve o foco a quem abriu.
-      document.getElementById(TRIGGER_ID)?.focus();
+      content.forEach((element) => element.removeAttribute("inert"));
+
+      const landing = landingRef.current;
+      landingRef.current = null;
+      // Um link leva o foco junto para onde ele aponta; o botão e o Esc
+      // devolvem a quem abriu.
+      if (landing !== null) focusLanding(landing);
+      else document.getElementById(TRIGGER_ID)?.focus();
     };
   }, [isVisible]);
 
@@ -188,12 +224,11 @@ export const MobileNavigationBar: React.FC = () => {
 
   return (
     <>
-      {/* Header Bar */}
-      <div className="relative z-50 flex items-center justify-between w-full py-4 px-6 bg-page/95 backdrop-blur-sm border-b border-line">
-        <div className="flex items-center gap-1">
-          <Toggle />
-          <ThemeToggle />
-        </div>
+      {/* Barra do topo: marca e menu. Idioma e tema foram para dentro do
+          painel no rebranding — na barra eles disputavam espaço com a marca,
+          e são preferências que se ajusta uma vez, não a cada página. */}
+      <div className="relative z-50 flex items-center justify-between w-full py-2 px-4 sm:px-6 bg-page/85 backdrop-blur-md border-b border-line/70">
+        <Wordmark />
         <Button
           id={TRIGGER_ID}
           variant="secondary"
@@ -226,7 +261,7 @@ export const MobileNavigationBar: React.FC = () => {
         {...inertWhenClosed(!isVisible)}
         className={clsx(
           "fixed top-0 right-0 h-full w-80 max-w-[90vw] z-50",
-          "bg-surface-raised shadow-2xl shadow-black/20 dark:shadow-none dark:border-l dark:border-line",
+          "flex flex-col bg-page shadow-2xl shadow-black/20 dark:shadow-none dark:border-l dark:border-line",
           "transform transition-all duration-300 ease-out",
           {
             "translate-x-0": isVisible,
@@ -235,12 +270,14 @@ export const MobileNavigationBar: React.FC = () => {
         )}
       >
         {/* Menu Header */}
-        <div className="flex items-center justify-between p-6 border-b border-line">
-          <h3 className="text-lg font-semibold text-ink">
+        {/* Rótulo visual em monoespaçado; o nome do diálogo continua vindo
+            do `aria-label`. Era um `h3` solto, sem `h1`/`h2` acima dele. */}
+        <div className="flex items-center justify-between px-6 py-3 border-b border-line">
+          <p className="font-mono text-body-xs font-medium uppercase tracking-[0.12em] text-ink-muted">
             {t("a11y.menuTitle")}
-          </h3>
+          </p>
           <Button
-            variant="tertiary"
+            variant="secondary"
             icon={AiOutlineClose}
             onClick={toggleOptions}
             aria-label={t("a11y.closeMenu")}
@@ -248,10 +285,10 @@ export const MobileNavigationBar: React.FC = () => {
         </div>
 
         {/* Menu Content */}
-        <div className="flex flex-col h-full">
+        <div className="flex min-h-0 flex-1 flex-col">
           {/* Navigation Links */}
-          <nav className="flex-1 py-6">
-            <ul className="space-y-2">
+          <nav className="flex-1 overflow-y-auto py-4">
+            <ul className="space-y-1 px-3">
               {getLinks(t).map((link) => (
                 <li key={link.href}>
                   <a
@@ -263,20 +300,28 @@ export const MobileNavigationBar: React.FC = () => {
                     }
                     onClick={(event) => handleLinkClick(event, link.href)}
                     className={clsx(
-                      "flex items-center px-6 py-4 text-base font-medium transition-all duration-200",
-                      "hover:bg-accent/10 hover:text-accent-strong",
-                      "border-l-4 transition-all duration-200",
+                      "flex min-h-[52px] items-center gap-3 rounded-xl px-3 font-display text-heading-lg font-medium",
+                      "transition-colors duration-200",
+                      "focus:outline-none focus-visible:ring-2 focus-visible:ring-focus",
                       {
-                        "border-primary-500 bg-accent/10 text-accent-strong":
+                        "bg-ink/5 text-ink":
                           active !== null && link.href === sectionHref(active),
-                        "border-transparent text-ink-secondary hover:border-primary-200":
+                        "text-ink-secondary hover:bg-ink/5 hover:text-ink":
                           active === null || link.href !== sectionHref(active),
                       }
                     )}
                   >
-                    <span className="transform transition-transform duration-200 hover:translate-x-1">
-                      {link.label}
-                    </span>
+                    {/* Ponto além da cor: o estado não depende só dela. */}
+                    <span
+                      aria-hidden="true"
+                      className={clsx(
+                        "h-1.5 w-1.5 rounded-full",
+                        active !== null && link.href === sectionHref(active)
+                          ? "bg-primary-500"
+                          : "bg-line"
+                      )}
+                    />
+                    {link.label}
                   </a>
                 </li>
               ))}
@@ -284,8 +329,28 @@ export const MobileNavigationBar: React.FC = () => {
           </nav>
 
           {/* Footer Action */}
-          <div className="p-6 border-t border-line bg-surface">
+          <div className="flex flex-col gap-4 p-6 border-t border-line bg-surface">
+            <div className="flex items-center justify-between">
+              <Toggle />
+              <ThemeToggle />
+            </div>
             <ContactCta full onNavigate={handleSelectOption} />
+            {/* O easter egg no celular: lá não há teclado para o Konami, e o
+                link do rodapé só derruba o próprio rodapé, que já está no
+                chão. Daqui ele derruba a tela em que a pessoa estava. */}
+            {gravity.available && !gravity.active && (
+              <button
+                type="button"
+                onClick={() => {
+                  setIsVisible(false);
+                  setGravityActive(true);
+                }}
+                className="min-h-[44px] self-center font-sans text-body-sm text-ink-muted underline decoration-dotted underline-offset-4 transition-colors duration-200 hover:text-accent-strong
+                           focus:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+              >
+                {t("gravity.enable")}
+              </button>
+            )}
           </div>
         </div>
       </div>

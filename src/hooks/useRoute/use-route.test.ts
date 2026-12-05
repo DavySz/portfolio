@@ -2,8 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   isAppRoute,
   isHomePath,
+  articleHref,
+  isPlainLeftClick,
   legacyHashToPath,
   parseRoute,
+  safeDecode,
   sectionHref,
 } from "./use-route";
 
@@ -52,6 +55,29 @@ describe("parseRoute", () => {
     expect(parseRoute("/artigos/nao-existe").slug).toBe("nao-existe");
   });
 
+  /* Um slug é um segmento só. Antes `/artigos/a/b` devolvia `"a/b"`, e o
+     `isAppRoute` interceptava um caminho que é do servidor. */
+  it("devolve slug nulo para caminho aninhado", () => {
+    expect(parseRoute("/artigos/a/b")).toEqual({ slug: null, heading: null });
+    expect(parseRoute("/artigos/micro-frontends/extra/")).toEqual({
+      slug: null,
+      heading: null,
+    });
+  });
+
+  // A rota é lida no boot: um URIError aqui deixava a tela em branco.
+  it("não lança com escape malformado no caminho", () => {
+    expect(() => parseRoute("/artigos/100%")).not.toThrow();
+    expect(parseRoute("/artigos/100%").slug).toBeNull();
+  });
+
+  it("descarta a âncora malformada e mantém o artigo", () => {
+    expect(parseRoute("/artigos/micro-frontends", "#%E0%A4%A")).toEqual({
+      slug: "micro-frontends",
+      heading: null,
+    });
+  });
+
   it("decodifica caractere escapado", () => {
     expect(parseRoute("/artigos/efeito-enem%2Dno-codigo").slug).toBe(
       "efeito-enem-no-codigo"
@@ -88,6 +114,62 @@ describe("legacyHashToPath", () => {
   it("devolve nulo para o prefixo sem slug", () => {
     expect(legacyHashToPath("#/artigos/")).toBeNull();
   });
+
+  it("não lança com escape malformado", () => {
+    expect(legacyHashToPath("#/artigos/%E0%A4%A")).toBeNull();
+  });
+});
+
+describe("safeDecode", () => {
+  it("decodifica o que é válido", () => {
+    expect(safeDecode("a%20b")).toBe("a b");
+  });
+
+  it("devolve nulo em vez de lançar", () => {
+    expect(safeDecode("%")).toBeNull();
+    expect(safeDecode("%E0%A4%A")).toBeNull();
+  });
+});
+
+describe("articleHref", () => {
+  it("aponta para o artigo", () => {
+    expect(articleHref("micro-frontends")).toBe("/artigos/micro-frontends");
+  });
+
+  it("leva a seção no fragmento", () => {
+    expect(articleHref("micro-frontends", "por-que")).toBe(
+      "/artigos/micro-frontends#por-que"
+    );
+  });
+});
+
+describe("isPlainLeftClick", () => {
+  const clique = (extra: Partial<MouseEvent> = {}) =>
+    ({
+      button: 0,
+      metaKey: false,
+      ctrlKey: false,
+      shiftKey: false,
+      altKey: false,
+      defaultPrevented: false,
+      ...extra,
+    }) as MouseEvent;
+
+  it("aceita o clique primário sem modificador", () => {
+    expect(isPlainLeftClick(clique())).toBe(true);
+  });
+
+  // Cada um destes é do navegador: nova aba, nova janela, download.
+  it.each([
+    ["botão do meio", { button: 1 }],
+    ["Ctrl", { ctrlKey: true }],
+    ["Cmd", { metaKey: true }],
+    ["Shift", { shiftKey: true }],
+    ["Alt", { altKey: true }],
+    ["já tratado", { defaultPrevented: true }],
+  ])("recusa %s", (_, extra) => {
+    expect(isPlainLeftClick(clique(extra))).toBe(false);
+  });
 });
 
 describe("sectionHref", () => {
@@ -123,5 +205,6 @@ describe("isAppRoute", () => {
     expect(isAppRoute("/pdfs/curriculo.pdf")).toBe(false);
     expect(isAppRoute("/rss.xml")).toBe(false);
     expect(isAppRoute("/artigos")).toBe(false);
+    expect(isAppRoute("/artigos/a/b")).toBe(false);
   });
 });

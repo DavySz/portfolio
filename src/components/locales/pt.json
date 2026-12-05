@@ -1,6 +1,5 @@
 {
   "navigation-bar": {
-    "home": "Início",
     "about": "Sobre mim",
     "career": "Carreira",
     "services": "Expertise",
@@ -20,6 +19,7 @@
     "readingTime": "{{minutes}} min de leitura",
     "notFound": "Artigo não encontrado",
     "copy": "Copiar",
+    "copyCode": "Copiar código: {{language}}",
     "copied": "Copiado",
     "copyFailed": "Não deu para copiar",
     "toc": "Nesta página",
@@ -42,6 +42,8 @@
     "theme": "Tema",
     "themeSystem": "Seguir o sistema",
     "themeLight": "Claro",
-    "themeDark": "Escuro"
+    "themeDark": "Escuro",
+    "home": "Início",
+    "loading": "Carregando…"
   }
 }

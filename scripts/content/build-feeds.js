@@ -24,6 +24,8 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseCatalog } from "./lib/catalog.js";
+import { escapeXml } from "./lib/markup.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const CATALOG = resolve(ROOT, "src/content/articles/index.ts");
@@ -41,39 +43,20 @@ const TITLE = `${AUTHOR} — Artigos`;
 const DESCRIPTION =
   "Artigos sobre frontend, arquitetura, plataformas e observabilidade — o que aprendi construindo e sustentando sistemas em produção.";
 
-const escapeXml = (value) =>
-  value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&apos;");
-
 /**
- * Lê o catálogo direto do .ts por regex em vez de importar.
+ * Lê o catálogo com o mesmo parser do pré-render (`lib/catalog.js`).
  *
- * O arquivo importa imagens (`.webp`), que só o Vite sabe resolver — importá-lo
- * aqui exigiria subir um bundler só para ler metadado.
+ * Antes este script tinha a sua própria regex, sem suporte a aspas escapadas:
+ * um título com `\"` quebrava o RSS e não o pré-render.
  */
 const readArticles = async () => {
   const source = await readFile(CATALOG, "utf8");
-  const blocks = source.split(/\n  \{\n/).slice(1);
 
-  return blocks
-    .map((block) => {
-      const field = (name) =>
-        block.match(new RegExp(`${name}:\\s*\\n?\\s*"([^"]*)"`))?.[1];
-      const slug = field("slug");
-      const date = field("date");
+  return parseCatalog(source)
+    .map(({ slug, date, pt }) => {
       // O feed sai em português: é o idioma em que os textos foram escritos.
-      // O bloco `pt:` é o último do objeto, então pegamos o título dali.
-      const ptBlock = block.slice(block.indexOf("pt: {"));
-      const ptField = (name) =>
-        ptBlock.match(new RegExp(`${name}:\\s*\\n?\\s*"([^"]*)"`))?.[1];
-
-      const title = ptField("title");
-      if (!slug || !title || !date) return null;
-      return { slug, title, date, excerpt: ptField("excerpt") ?? "" };
+      if (!slug || !pt.title || !date) return null;
+      return { slug, title: pt.title, date, excerpt: pt.excerpt ?? "" };
     })
     .filter(Boolean);
 };

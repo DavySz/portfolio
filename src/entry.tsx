@@ -13,6 +13,12 @@ import {
   WELCOME_LOG_MESSAGE_STYLES,
 } from "./shared/constants";
 
+/* O rodapé é da home, mas é renderizado pelo template, fora do `<main>`: só
+   assim ele é o landmark `contentinfo`. Continua lazy, como as seções. */
+const Footer = lazy(() =>
+  import("./pages/home/footer").then((module) => ({ default: module.Footer }))
+);
+
 // O leitor de artigos só é baixado quando alguém abre um artigo.
 const ArticlePage = lazy(() =>
   import("./pages/article").then((module) => ({ default: module.ArticlePage }))
@@ -36,7 +42,15 @@ function Entry() {
   });
 
   return (
-    <PageTemplate>
+    <PageTemplate
+      footer={
+        slug ? undefined : (
+          <Suspense fallback={null}>
+            <Footer />
+          </Suspense>
+        )
+      }
+    >
       {slug ? (
         <Suspense
           fallback={

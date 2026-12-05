@@ -1,40 +1,38 @@
+import { useTranslation } from "react-i18next";
 import type { SkillCardProps } from "./types";
 
+/**
+ * Uma tecnologia, como pílula.
+ *
+ * Rebranding: eram quadrados de 150px com o logo na cor oficial de cada
+ * marca — oito cores de terceiros disputando com a da marca, e uma grade que
+ * ocupava a tela inteira para dizer oito palavras. Agora o ícone é
+ * monocromático (`currentColor`) e a pílula cabe em grupos por área.
+ *
+ * Continua sendo link de verdade, para a documentação da ferramenta.
+ */
 export const SkillCard: React.FC<SkillCardProps> = ({ data }) => {
+  const { t } = useTranslation("component");
+  const Icon = data.icon;
+
   return (
-    /* Link de verdade em vez de div com onClick: alcançável por teclado,
-       anunciado como link e com "abrir em nova aba" funcionando. */
     <a
       href={data.link}
       target="_blank"
       rel="noreferrer noopener"
-      className="group flex flex-col items-center justify-center transition-all duration-300 ease-out
-                 hover:scale-105
-                 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-4 focus-visible:rounded-[30px]"
+      className="group inline-flex min-h-[44px] items-center gap-2.5 rounded-full border border-line bg-surface-raised py-2 pl-3 pr-4
+                 font-sans text-body-sm font-medium text-ink
+                 transition-colors duration-200 ease-out
+                 hover:border-accent/60 hover:text-accent-strong
+                 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-page"
     >
-      <div
-        className="bg-surface rounded-[30px] h-[150px] w-[150px] flex flex-col items-center justify-center mb-5 
-                      transition-all duration-300 ease-out
-                      group-hover:bg-footer group-hover:-translate-y-3 group-hover:shadow-xl group-hover:shadow-primary-500/20
-                      group-hover:animate-pulse-soft transform group-active:scale-95
-                      relative overflow-hidden"
-      >
-        {/* Background glow effect */}
-        <div
-          className="absolute inset-0 bg-gradient-to-br from-primary-400/20 to-primary-600/20 rounded-[30px] 
-                        opacity-0 group-hover:opacity-100 transition-opacity duration-300 ease-out"
-        />
-
-        <div className="relative z-10 transition-all duration-300 ease-out group-hover:scale-110 group-hover:rotate-12">
-          {data.icon}
-        </div>
-      </div>
-      <p
-        className="font-poppins font-normal text-primary-500 text-xl transition-all duration-300 ease-out
-                    group-hover:text-accent group-hover:font-semibold"
-      >
-        {data.title}
-      </p>
+      <Icon
+        size={16}
+        aria-hidden="true"
+        className="shrink-0 text-ink-muted transition-colors duration-200 group-hover:text-accent"
+      />
+      {data.title}
+      <span className="sr-only"> — {t("a11y.opensInNewTab")}</span>
     </a>
   );
 };

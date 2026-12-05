@@ -13,29 +13,31 @@ export const getProjects = (
   t: TFunction<"home", undefined>
 ): ProjectCardProps[] => [
   {
-    title: t("projects.items.quezzy.title"),
+    name: t("projects.items.quezzy.name"),
+    description: t("projects.items.quezzy.description"),
     link: "https://github.com/davysz/quezzy",
-    category: "Frontend - Mobile",
+    category: t("projects.categories.mobile"),
     thumb: { src: QuezzyThumb, half: QuezzyThumbHalf, width: 1200 },
   },
   {
-    title: t("projects.items.poker.title"),
+    name: t("projects.items.poker.name"),
+    description: t("projects.items.poker.description"),
     link: "https://github.com/davysz/planning-poker",
-
-    category: "Frontend - Web",
+    category: t("projects.categories.web"),
     thumb: { src: PlanningThumb, half: PlanningThumbHalf, width: 1200 },
   },
   {
-    title: t("projects.items.rentx.title"),
+    name: t("projects.items.rentx.name"),
+    description: t("projects.items.rentx.description"),
     link: "https://github.com/davysz/rentx",
-
-    category: "Frontend - Mobile",
+    category: t("projects.categories.mobile"),
     thumb: { src: RentxThumb, half: RentxThumbHalf, width: 1200 },
   },
   {
-    title: t("projects.items.finances.title"),
+    name: t("projects.items.finances.name"),
+    description: t("projects.items.finances.description"),
     link: "https://github.com/davysz/go-finances-mobile",
-    category: "Frontend - Mobile",
+    category: t("projects.categories.mobile"),
     thumb: { src: GoFinancesThumb, half: GoFinancesThumbHalf, width: 1200 },
   },
 ];

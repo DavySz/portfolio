@@ -42,6 +42,26 @@ i18n.use(initReactI18next).init({
   interpolation: { escapeValue: false },
 });
 
+/**
+ * Um carregador por idioma que NÃO vem embutido.
+ *
+ * Era um `import()` com o idioma interpolado no caminho. O Vite resolve isso
+ * como glob, que casava também o `en.json` — já importado estaticamente acima
+ * —, e o build avisava a cada execução. Explícito, só o português vira chunk.
+ */
+const LOCALE_LOADERS: Record<
+  Language,
+  () => Promise<[{ default: object }, { default: object }]>
+> = {
+  en: () =>
+    Promise.resolve([{ default: homeEn }, { default: componentEn }]),
+  pt: () =>
+    Promise.all([
+      import("../pages/home/locales/pt.json"),
+      import("../components/locales/pt.json"),
+    ]),
+};
+
 const loaded = new Set<Language>([FALLBACK]);
 const loading = new Map<Language, Promise<void>>();
 
@@ -51,10 +71,7 @@ const loadResources = (language: Language): Promise<void> => {
   const pending = loading.get(language);
   if (pending) return pending;
 
-  const task = Promise.all([
-    import(`../pages/home/locales/${language}.json`),
-    import(`../components/locales/${language}.json`),
-  ])
+  const task = LOCALE_LOADERS[language]()
     .then(([home, component]) => {
       i18n.addResourceBundle(language, "home", home.default);
       i18n.addResourceBundle(language, "component", component.default);

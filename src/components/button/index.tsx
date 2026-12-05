@@ -1,5 +1,4 @@
 import clsx from "clsx";
-import { useState } from "react";
 import type { ButtonProps } from "./types";
 import { Loading } from "../loading";
 import {
@@ -11,6 +10,11 @@ import {
   surfaceClasses,
 } from "./styles";
 
+/**
+ * O pulsar no clique (`animate-pulse` controlado por estado de mouse) saiu no
+ * rebranding: o retorno de toque agora é o `active:translate-y-0` do estilo
+ * base, que é CSS puro e não re-renderiza o botão a cada mousedown.
+ */
 export const Button: React.FC<ButtonProps> = ({
   variant = "primary",
   isLoading = false,
@@ -21,35 +25,18 @@ export const Button: React.FC<ButtonProps> = ({
   type,
   ...rest
 }) => {
-  const [isPressed, setIsPressed] = useState(false);
-  const handleMouseDown = () => {
-    setIsPressed(true);
-  };
-
-  const handleMouseUp = () => {
-    setIsPressed(false);
-  };
-
-  const handleMouseLeave = () => {
-    setIsPressed(false);
-  };
+  const hasLabel = Boolean(children);
 
   return (
     <button
       {...rest}
-      onMouseDown={handleMouseDown}
-      onMouseUp={handleMouseUp}
-      onMouseLeave={handleMouseLeave}
       className={clsx(
         BASE_CLASSES,
-        /* Ternário, não soma: o gradiente é background-image e pintaria por
-           cima do bg-gray-400 do estado desabilitado. */
         disabled ? "bg-gray-400" : surfaceClasses(variant),
-        shapeClasses(variant, Boolean(children)),
+        shapeClasses(variant, hasLabel),
         {
           "w-full": full,
           "cursor-not-allowed opacity-60": disabled,
-          "animate-pulse": isPressed && !disabled,
         }
       )}
       disabled={disabled}
@@ -58,37 +45,28 @@ export const Button: React.FC<ButtonProps> = ({
          precisar de submit passa type explicitamente. */
       type={type ?? "button"}
     >
-      {/* Ripple effect */}
-      {!disabled && (
+      {hasLabel && !isLoading && (
         <span
-          className={clsx(
-            "absolute inset-0 rounded-3xl opacity-0 bg-white/20",
-            "transition-opacity duration-150",
-            "group-active:opacity-100"
-          )}
-        />
-      )}
-
-      {children && !isLoading && (
-        <p
           className={clsx(
             LABEL_CLASSES,
             disabled ? "text-white" : labelClasses(variant)
           )}
         >
           {children}
-        </p>
-      )}
-      {Icon && !isLoading && (
-        <span className="transition-transform duration-300 hover:rotate-12">
-          <Icon size={24} color={iconColor(variant)} />
         </span>
       )}
-      {isLoading && (
-        <div className="animate-spin">
-          <Loading />
-        </div>
+      {Icon && !isLoading && (
+        <span
+          aria-hidden="true"
+          className={clsx(
+            "transition-transform duration-200 ease-out group-hover:translate-x-0.5",
+            labelClasses(variant)
+          )}
+        >
+          <Icon size={hasLabel ? 18 : 20} color={iconColor(variant)} />
+        </span>
       )}
+      {isLoading && <Loading />}
     </button>
   );
 };

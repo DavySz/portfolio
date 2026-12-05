@@ -18,7 +18,9 @@ export interface CareerEntryProps {
   stack: string;
   /** Texto do disclosure. */
   moreLabel: string;
-  /** `true` na passagem atual: muda o marcador da trilha. */
+  /** Rótulo do selo da passagem atual ("Atual"). */
+  currentLabel: string;
+  /** `true` na passagem atual: muda o marcador da trilha e mostra o selo. */
   isCurrent?: boolean;
   /** `false` no último item, que não desenha trilho para baixo. */
   hasNext?: boolean;

@@ -28,9 +28,6 @@ const Articles = lazy(() =>
 const Contact = lazy(() =>
   import("./contact").then((module) => ({ default: module.Contact })),
 );
-const Footer = lazy(() =>
-  import("./footer").then((module) => ({ default: module.Footer })),
-);
 
 export const Home: React.FC = () => {
   const { t } = useTranslation("home");
@@ -80,9 +77,6 @@ export const Home: React.FC = () => {
       </Suspense>
       <Suspense fallback={<LoadingFallback />}>
         <Contact />
-      </Suspense>
-      <Suspense fallback={<LoadingFallback />}>
-        <Footer />
       </Suspense>
     </>
   );

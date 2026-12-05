@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useExperienceSection } from "../../../hooks/useExperienceSection/use-experience-section";
 import { ServiceList } from "../../../components/service-list";
-import { Text } from "../../../components/text";
+import { SectionHeader } from "../../../components/section-header";
 import { getServices } from "./constants";
 
 export const Services: React.FC = () => {
@@ -12,35 +12,26 @@ export const Services: React.FC = () => {
     <section
       ref={sectionRef}
       id="services"
-      className="relative isolate flex flex-col items-center justify-center py-16 md:py-24 px-6 xl:px-[100px]"
+      className="relative isolate px-6 py-20 md:py-28"
     >
-      {/* O fundo sai do CSS e passa a ser pintado pelo canvas, na mesma cor.
-          Este elemento é o fallback: mantém a seção idêntica sem WebGL e se
-          apaga quando o experience assume. */}
+      {/* Fundo da seção. Era o fallback do `TransactionFlow` e se apagava
+          quando o canvas assumia; sem a cena, é só o fundo. Continua um
+          elemento à parte, e não `bg-surface` na seção, para o easter egg da
+          gravidade não derrubar o fundo junto com o conteúdo. */}
       <div
-        className="absolute inset-0 -z-10 bg-surface experience-fallback"
+        className="absolute inset-0 -z-10 bg-surface"
         data-no-physics
         aria-hidden="true"
       />
-      <Text
-        as="h2"
-        variant="sectionTitle"
-        color="gradient"
-        align="center"
-        className="text-display-sm md:text-display-md mb-6"
-      >
-        {t("services.title")}
-      </Text>
-      <Text
-        as="p"
-        variant="sectionDescription"
-        color="secondary"
-        align="center"
-        className="text-body-md lg:text-body-xl mb-16 leading-relaxed max-w-section"
-      >
-        {t("services.description")}
-      </Text>
-      <ServiceList data={getServices(t)} />
+      <div className="mx-auto w-full max-w-content">
+        <SectionHeader
+          index="03"
+          eyebrow={t("services.eyebrow")}
+          title={t("services.title")}
+          description={t("services.description")}
+        />
+        <ServiceList data={getServices(t)} />
+      </div>
     </section>
   );
 };

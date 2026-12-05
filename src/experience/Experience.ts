@@ -4,9 +4,6 @@ import type { Feature, FrameContext } from "./types";
 import { getSections, subscribeSections } from "./sections";
 import { watchReducedMotion } from "./quality";
 import { HeroBackground } from "./features/HeroBackground";
-import { SignatureObject } from "./features/SignatureObject";
-import { TransactionFlow } from "./features/TransactionFlow";
-import { LayeredStack } from "./features/LayeredStack";
 
 /**
  * Núcleo imperativo: UM canvas fixo atrás da página inteira, um loop, N features.
@@ -16,6 +13,17 @@ import { LayeredStack } from "./features/LayeredStack";
  *
  * O React só monta/desmonta; nada aqui depende de re-render.
  */
+
+/**
+ * Por quanto tempo a cena anima sozinha, em ms.
+ *
+ * WCAG 2.2.2: movimento que começa sozinho e dura mais de 5 s precisa de
+ * controle de pausa — e decoração não é exceção. Em vez de um botão, a cena
+ * para numa pose depois disso e passa a se comportar como no modo reduzido:
+ * só repinta quando o scroll muda o recorte. Reduced motion continua valendo
+ * desde o primeiro frame.
+ */
+const AUTOPLAY_MS = 5000;
 
 interface SectionFrame {
   /** posição no documento — só muda em resize/relayout, não em scroll */
@@ -49,6 +57,8 @@ export class Experience {
   /** usado no tier animate:false para só repintar quando o scroll muda */
   private theme: "light" | "dark" = "light";
   private lastScrollY = Number.NaN;
+  /** até quando (relógio do loop, ms) a cena ainda anima sozinha */
+  private autoplayUntil = Number.POSITIVE_INFINITY;
   /** definido só enquanto o ponteiro está sendo observado */
   private pointerCleanup?: () => void;
 
@@ -102,10 +112,14 @@ export class Experience {
     this.syncViewport(container.clientWidth, container.clientHeight);
     this.measureSections();
 
+    /* Saíram no rebranding, com o código preservado no histórico do git (o
+       `master` anterior à branch `feat/rebrand-landing`):
+       - `SignatureObject` (anéis do hero): competia com o retrato e o título;
+       - `LayeredStack` (placas do "Sobre"): virou um diagrama em DOM que diz
+         o que cada camada é;
+       - `TransactionFlow` (partículas de "Expertise"): com os cards opacos,
+         só sobravam pontos soltos nas margens, lidos como sujeira. */
     this.add(new HeroBackground());
-    this.add(new SignatureObject(ctx.quality));
-    this.add(new TransactionFlow(ctx.quality));
-    this.add(new LayeredStack(ctx.quality));
 
     this.observeReducedMotion();
     this.observeTheme();
@@ -210,13 +224,19 @@ export class Experience {
     const delta = Math.min((now - this.lastTime) / 1000, 0.1);
     this.lastTime = now;
 
-    if (this.ctx.quality.animate) {
+    // O relógio do loop só é conhecido no primeiro tick.
+    if (this.autoplayUntil === Number.POSITIVE_INFINITY) {
+      this.autoplayUntil = now + AUTOPLAY_MS;
+    }
+
+    if (this.ctx.quality.animate && now < this.autoplayUntil) {
       this.renderFrame(delta);
       return;
     }
 
-    // reduced motion: nada anima, mas o canvas é fixo — se o scroll mudou, o
-    // recorte da seção mudou de lugar e o frame estático precisa ser repintado.
+    // Parado (reduced motion ou fim do autoplay): nada anima, mas o canvas é
+    // fixo — se o scroll mudou, o recorte da seção mudou de lugar e o frame
+    // estático precisa ser repintado.
     if (window.scrollY === this.lastScrollY) return;
     this.lastScrollY = window.scrollY;
     this.renderFrame(0);

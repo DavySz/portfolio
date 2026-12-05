@@ -39,6 +39,8 @@ export const ArticlePage: React.FC<ArticlePageProps> = ({ slug, heading }) => {
   const [content, setContent] = useState<ArticleContent | null>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);
+  /** Resultado do último "copiar código", para a região viva. */
+  const [copyStatus, setCopyStatus] = useState("");
   const reducedMotion = useReducedMotion();
 
   useEffect(() => {
@@ -146,18 +148,36 @@ export const ArticlePage: React.FC<ArticlePageProps> = ({ slug, heading }) => {
       button.type = "button";
       button.className = "article-code-copy";
       button.textContent = t("article.copy");
+      /* Todos os botões diziam só "Copiar": numa lista de controles do leitor
+         de tela, eram indistinguíveis. O nome leva a linguagem do bloco. */
+      // Só com linguagem: sem ela o rótulo do bloco é o genérico "Código", e
+      // "Copiar código: Código" seria ruído.
+      const name = block.dataset.language
+        ? block.querySelector(".article-code-lang")?.textContent
+        : null;
+      if (name) {
+        button.setAttribute(
+          "aria-label",
+          t("article.copyCode", { language: name })
+        );
+      }
 
       let resetTimer = 0;
       const onClick = async () => {
+        let result: string;
         try {
           await navigator.clipboard.writeText(code.textContent ?? "");
-          button.textContent = t("article.copied");
+          result = t("article.copied");
         } catch {
-          button.textContent = t("article.copyFailed");
+          result = t("article.copyFailed");
         }
+        button.textContent = result;
+        // A troca do texto do botão não é anunciada; a região viva é.
+        setCopyStatus(result);
         window.clearTimeout(resetTimer);
         resetTimer = window.setTimeout(() => {
           button.textContent = t("article.copy");
+          setCopyStatus("");
         }, 2000);
       };
 
@@ -230,6 +250,9 @@ export const ArticlePage: React.FC<ArticlePageProps> = ({ slug, heading }) => {
   return (
     <div className="mx-auto w-full max-w-7xl px-6 py-12 md:py-16">
       {content && <ReadingProgress />}
+      <p role="status" className="sr-only">
+        {copyStatus}
+      </p>
 
       <div className="xl:grid xl:grid-cols-[1fr_16rem] xl:gap-12">
         <article className="mx-auto w-full max-w-3xl">
@@ -240,7 +263,7 @@ export const ArticlePage: React.FC<ArticlePageProps> = ({ slug, heading }) => {
       </div>
 
       <header className="mb-10 border-b border-line pb-8">
-        <p className="mb-4 font-poppins text-body-sm uppercase tracking-wider text-accent">
+        <p className="mb-4 font-mono text-body-xs font-medium uppercase tracking-[0.12em] text-accent">
           {text.tag}
         </p>
 
@@ -248,7 +271,7 @@ export const ArticlePage: React.FC<ArticlePageProps> = ({ slug, heading }) => {
           as="h1"
           variant="heroTitle"
           color="primary"
-          className="mb-4 text-display-sm md:text-display-md"
+          className="mb-5 text-display-sm md:text-display-lg text-balance"
         >
           {text.title}
         </Text>
@@ -262,7 +285,7 @@ export const ArticlePage: React.FC<ArticlePageProps> = ({ slug, heading }) => {
           {text.excerpt}
         </Text>
 
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 font-poppins text-body-sm text-ink-muted">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 font-sans text-body-sm text-ink-muted">
           <time dateTime={meta.date}>{published}</time>
           {content && (
             <>
@@ -281,10 +304,12 @@ export const ArticlePage: React.FC<ArticlePageProps> = ({ slug, heading }) => {
                 rel="noreferrer noopener"
                 className="inline-flex items-center gap-2 text-accent underline underline-offset-4
                            transition-colors duration-300 hover:text-accent-strong
-                           focus:outline-none focus:ring-2 focus:ring-focus focus:ring-offset-2"
+                           focus:outline-none focus:ring-2 focus:ring-focus focus:ring-offset-2 focus:ring-offset-page"
               >
                 <FaMedium aria-hidden="true" />
                 {t("article.readOnMedium")}
+                {/* Mesmo aviso dos outros links externos do site. */}
+                <span className="sr-only"> ({t("a11y.opensInNewTab")})</span>
               </a>
             </>
           )}
@@ -294,7 +319,7 @@ export const ArticlePage: React.FC<ArticlePageProps> = ({ slug, heading }) => {
       {content && content.language !== language && (
         /* Honesto em vez de esconder: o artigo existe e é legível, só não
            está traduzido ainda. */
-        <p className="mb-8 rounded-xl border border-primary-200 bg-accent/10 px-4 py-3 font-poppins text-body-sm text-accent-strong">
+        <p className="mb-8 rounded-xl border border-primary-200 bg-accent/10 px-4 py-3 font-sans text-body-sm text-accent-strong">
           {t("article.onlyInPortuguese")}
         </p>
       )}
@@ -331,10 +356,10 @@ export const ArticlePage: React.FC<ArticlePageProps> = ({ slug, heading }) => {
             className="group rounded-xl border border-line p-4 transition-colors duration-300 hover:border-primary-300 hover:bg-accent/10
                        focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
           >
-            <span className="font-poppins text-body-xs uppercase tracking-wider text-ink-muted">
+            <span className="font-mono text-body-xs uppercase tracking-wider text-ink-muted">
               {t("article.previous")}
             </span>
-            <span className="mt-1 block font-poppins text-body-md font-semibold text-ink group-hover:text-accent-strong">
+            <span className="mt-1 block font-sans text-body-md font-semibold text-ink group-hover:text-accent-strong">
               {previous[language].title}
             </span>
           </ArticleLink>
@@ -348,10 +373,10 @@ export const ArticlePage: React.FC<ArticlePageProps> = ({ slug, heading }) => {
             className="group rounded-xl border border-line p-4 text-right transition-colors duration-300 hover:border-primary-300 hover:bg-accent/10
                        focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
           >
-            <span className="font-poppins text-body-xs uppercase tracking-wider text-ink-muted">
+            <span className="font-mono text-body-xs uppercase tracking-wider text-ink-muted">
               {t("article.next")}
             </span>
-            <span className="mt-1 block font-poppins text-body-md font-semibold text-ink group-hover:text-accent-strong">
+            <span className="mt-1 block font-sans text-body-md font-semibold text-ink group-hover:text-accent-strong">
               {next[language].title}
             </span>
           </ArticleLink>

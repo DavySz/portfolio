@@ -1,31 +1,13 @@
-export type ProjectCategory =
-  | "Frontend - Mobile"
-  | "Frontend - Web"
-  | "Backend"
-  | "Fullstack"
-  | "UI/UX Design"
-  | "Data Science"
-  | "Machine Learning"
-  | "Artificial Intelligence"
-  | "Cyber Security"
-  | "Game Development"
-  | "DevOps"
-  | "Cloud Computing"
-  | "Blockchain"
-  | "Internet of Things"
-  | "Augmented Reality"
-  | "Virtual Reality"
-  | "Mixed Reality"
-  | "Quantum Computing"
-  | "Big Data"
-  | "Article"
-  | "Other";
-
 import type { ImageSource } from "../responsive-image/types";
 
 export interface ProjectCardProps {
-  category: ProjectCategory;
+  /** Nome do projeto, que é o nome acessível do link. */
+  name: string;
+  description: string;
+  /** Plataforma e stack, já traduzidas. Antes era uma união de 21 literais em
+   *  inglês, dos quais o site usava dois — e que aparecia em inglês também na
+   *  versão em português. */
+  category: string;
   thumb: ImageSource;
-  title: string;
   link: string;
 }

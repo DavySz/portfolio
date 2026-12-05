@@ -50,14 +50,14 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({ className }) => {
             /* 44px de alvo mesmo com o realce menor, como no seletor de
                idioma. */
             className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg
-                       focus:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
+                       focus:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-page"
           >
             <span
               className={clsx(
-                "flex h-7 w-7 items-center justify-center rounded-md transition-colors duration-300",
+                "flex h-7 w-7 items-center justify-center rounded-full transition-colors duration-200",
                 active
-                  ? "bg-primary-500 text-white"
-                  : "text-ink-muted hover:text-accent-strong"
+                  ? "bg-ink text-page"
+                  : "text-ink-muted hover:text-ink"
               )}
             >
               <Icon size={16} aria-hidden="true" />

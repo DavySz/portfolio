@@ -6,7 +6,7 @@ import { visualizer } from "rollup-plugin-visualizer";
 import { markdownArticles } from "./plugins/markdown";
 
 // https://vitejs.dev/config/
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
     markdownArticles(),
@@ -18,10 +18,22 @@ export default defineConfig({
     }),
   ],
   /* Vitest reaproveita esta config inteira — plugins, alias e tudo. Só o
-     bloco `test` é dele. */
+     bloco `test` é dele.
+
+     Dois conjuntos. O padrão (`yarn test`) é o que roda antes do build e não
+     pode depender de `dist/`. O `--mode dist` (`yarn test:dist`) confere a
+     saída do build e só faz sentido depois dele — antes, ele se pulava em
+     silêncio quando não havia `dist/` e a contagem de testes oscilava. */
   test: {
     environment: "node",
-    include: ["src/**/*.test.ts", "scripts/**/*.test.ts"],
+    include:
+      mode === "dist"
+        ? ["scripts/**/*.dist.test.ts"]
+        : ["src/**/*.test.ts", "scripts/**/*.test.ts", "plugins/**/*.test.ts"],
+    exclude: ["**/node_modules/**", ...(mode === "dist" ? [] : ["**/*.dist.test.ts"])],
+    // Cada teste começa limpo, mesmo que esqueça o `afterEach`.
+    unstubGlobals: true,
+    unstubEnvs: true,
   },
   resolve: {
     alias: {
@@ -46,11 +58,12 @@ export default defineConfig({
     rollupOptions: {
       output: {
         // Manual chunks for better caching
+        /* `clsx` vai junto do React: sozinho ele era um chunk de 0,24 kB, uma
+           requisição a mais no caminho inicial por quase nada. */
         manualChunks: {
-          vendor: ["react", "react-dom"],
+          vendor: ["react", "react-dom", "clsx"],
           i18n: ["i18next", "react-i18next"],
           icons: ["react-icons"],
-          utils: ["clsx"],
         },
         // Asset file naming
         assetFileNames: "assets/[name].[hash][extname]",
@@ -58,8 +71,13 @@ export default defineConfig({
         entryFileNames: "entries/[name].[hash].js",
       },
     },
-    // Chunk size warning limit
-    chunkSizeWarningLimit: 1000,
+    /* O `prerender.js` lê os nomes com hash da imagem do hero e dos chunks
+       de tradução daqui, para os preloads. Ele apaga o arquivo no fim. */
+    manifest: true,
+    /* Sem `chunkSizeWarningLimit` elevado: o 1000 que havia aqui escondia o
+       chunk do three.js (≈ 890 kB). Os dois avisos que sobram — three.js e
+       Rapier — são de chunks lazy e conhecidos; o aviso continua valendo para
+       qualquer chunk novo que passe do padrão. */
     // Report compressed size
     reportCompressedSize: true,
   },
@@ -76,4 +94,4 @@ export default defineConfig({
   preview: {
     port: 3000,
   },
-});
+}));

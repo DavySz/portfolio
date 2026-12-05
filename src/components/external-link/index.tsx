@@ -49,11 +49,17 @@ export const ExternalLink: React.FC<ExternalLinkProps> = ({
       )}
     >
       {hasLabel && (
-        <p className={clsx(LABEL_CLASSES, labelClasses(variant))}>{children}</p>
+        <span className={clsx(LABEL_CLASSES, labelClasses(variant))}>{children}</span>
       )}
       {Icon && (
-        <span className="transition-transform duration-300 hover:rotate-12">
-          <Icon size={24} color={iconColor(variant)} />
+        <span
+          aria-hidden="true"
+          className={clsx(
+            "transition-transform duration-200 ease-out group-hover:translate-x-0.5",
+            labelClasses(variant)
+          )}
+        >
+          <Icon size={hasLabel ? 18 : 20} color={iconColor(variant)} />
         </span>
       )}
       {/* Sem texto visível (links só de ícone), `label` é o nome; com texto

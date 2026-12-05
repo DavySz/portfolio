@@ -5,32 +5,64 @@ export default {
   content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
   theme: {
     extend: {
+      /* Rebranding: Poppins (geométrica e arredondada, cara de app) dá lugar
+         a um par mais técnico. Space Grotesk nos títulos dá personalidade de
+         engenharia sem cair no monoespaçado; Inter no corpo é a fonte mais
+         legível em tela pequena. O monoespaçado é o do sistema: aparece só em
+         rótulos curtos, e uma terceira família baixada não pagaria o peso. */
       fontFamily: {
-        poppins: ["Poppins", "sans-serif"],
+        /* O "… Fallback" é o Arial com a métrica da fonte real (ver o
+           @font-face em src/index.css): segura o layout até ela chegar. */
+        sans: [
+          "Inter",
+          "Inter Fallback",
+          "ui-sans-serif",
+          "system-ui",
+          "sans-serif",
+        ],
+        display: [
+          "Space Grotesk",
+          "Space Grotesk Fallback",
+          "Inter",
+          "ui-sans-serif",
+          "sans-serif",
+        ],
+        mono: [
+          "ui-monospace",
+          "SFMono-Regular",
+          "Menlo",
+          "Consolas",
+          "monospace",
+        ],
       },
       fontSize: {
         
+        /* Space Grotesk é larga: nos tamanhos de display o tracking fecha mais
+           do que fechava na Poppins, senão o título se espalha. */
+        "display-3xl": [
+          "5.5rem",
+          { lineHeight: "0.98", letterSpacing: "-0.045em" },
+        ],
         "display-2xl": [
           "4.5rem",
-          { lineHeight: "1.1", letterSpacing: "-0.02em" },
+          { lineHeight: "1", letterSpacing: "-0.04em" },
         ],
         "display-xl": [
           "3.75rem",
-          { lineHeight: "1.1", letterSpacing: "-0.02em" },
+          { lineHeight: "1.04", letterSpacing: "-0.035em" },
         ],
-        "display-lg": ["3rem", { lineHeight: "1.2", letterSpacing: "-0.02em" }],
+        "display-lg": ["3rem", { lineHeight: "1.08", letterSpacing: "-0.03em" }],
         "display-md": [
           "2.25rem",
-          { lineHeight: "1.2", letterSpacing: "-0.01em" },
+          { lineHeight: "1.12", letterSpacing: "-0.025em" },
         ],
         "display-sm": [
           "1.875rem",
-          { lineHeight: "1.3", letterSpacing: "-0.01em" },
+          { lineHeight: "1.2", letterSpacing: "-0.02em" },
         ],
 
-        
-        "heading-xl": ["1.5rem", { lineHeight: "1.3", letterSpacing: "0" }],
-        "heading-lg": ["1.25rem", { lineHeight: "1.4", letterSpacing: "0" }],
+        "heading-xl": ["1.5rem", { lineHeight: "1.3", letterSpacing: "-0.015em" }],
+        "heading-lg": ["1.25rem", { lineHeight: "1.35", letterSpacing: "-0.01em" }],
         "heading-md": ["1.125rem", { lineHeight: "1.4", letterSpacing: "0" }],
         "heading-sm": ["1rem", { lineHeight: "1.5", letterSpacing: "0" }],
 
@@ -45,6 +77,9 @@ export default {
         /* Largura da descrição centralizada das seções. Estava repetida como
            style inline em quatro lugares. */
         section: "764px",
+        /* Largura do conteúdo da home: as seções alinham à esquerda dentro
+           dela, em vez de cada uma centralizar um bloco de largura própria. */
+        content: "1200px",
       },
       letterSpacing: {
         tighter: "-0.02em",
@@ -73,6 +108,9 @@ export default {
           strong: "rgb(var(--accent-strong) / <alpha-value>)",
         },
         focus: "rgb(var(--focus) / <alpha-value>)",
+        /* Segundo acento, usado com parcimônia: o "positivo" de um produto
+           financeiro. Marca estado (disponível, atual), nunca decoração. */
+        signal: "rgb(var(--signal) / <alpha-value>)",
         footer: {
           DEFAULT: "rgb(var(--footer) / <alpha-value>)",
           muted: "rgb(var(--footer-muted) / <alpha-value>)",
@@ -90,18 +128,6 @@ export default {
           800: "#4A2496",
           900: "#311961",
         },
-        secondary: {
-          50: "#F6F3FC",
-          100: "#EDE7F6",
-          200: "#D1C4E9",
-          300: "#B39DDB",
-          400: "#9575CD",
-          500: "#7544D7",
-          600: "#673AB7",
-          700: "#512DA6",
-          800: "#4527A0",
-          900: "#2A1454",
-        },
         semantic: {
           success: "#10B981",
           warning: "#F59E0B",
@@ -111,12 +137,12 @@ export default {
       },
       boxShadow: {
         primary:
-          "0 10px 15px -3px rgba(121, 71, 223, 0.2), 0 4px 6px -2px rgba(121, 71, 223, 0.1)",
+          "0 1px 2px rgba(15, 13, 26, 0.08), 0 8px 24px -8px rgba(121, 71, 223, 0.45)",
         "primary-hover":
-          "0 20px 25px -5px rgba(121, 71, 223, 0.3), 0 10px 10px -5px rgba(121, 71, 223, 0.2)",
-        card: "0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)",
+          "0 1px 2px rgba(15, 13, 26, 0.08), 0 14px 32px -10px rgba(121, 71, 223, 0.6)",
+        card: "0 1px 2px rgba(15, 13, 26, 0.04), 0 4px 16px -4px rgba(15, 13, 26, 0.06)",
         "card-hover":
-          "0 20px 25px -5px rgba(0, 0, 0, 0.15), 0 10px 10px -5px rgba(0, 0, 0, 0.1)",
+          "0 1px 2px rgba(15, 13, 26, 0.06), 0 18px 40px -12px rgba(15, 13, 26, 0.16)",
       },
     },
   },

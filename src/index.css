@@ -1,56 +1,64 @@
 /*
- * Poppins self-hospedada.
+ * Fontes self-hospedadas: Space Grotesk (títulos) e Inter (texto).
  *
- * Antes vinha por `<link rel="stylesheet">` para fonts.googleapis.com: um CSS
- * de terceiro no caminho crítico, que só depois disparava o download dos
- * `.woff2` em fonts.gstatic.com. Eram dois handshakes antes de qualquer texto
- * aparecer — caro num Android de entrada em 4G, que é o aparelho de
- * referência do projeto.
+ * Self-hospedadas pelo mesmo motivo de antes: um CSS de terceiro no caminho
+ * crítico custa dois handshakes antes de qualquer texto aparecer — caro num
+ * Android de entrada em 4G, que é o aparelho de referência do projeto.
  *
- * Só o subset `latin` (U+0000-00FF e afins). Verificado que nenhuma letra do
- * site ou dos artigos cai fora dele: os acentos do português vivem todos no
- * Latin-1 Supplement. Sem `unicode-range` de propósito — não há outro subset
- * para escolher, e o que a fonte não cobrir cai no fallback por caractere,
- * como já caía.
+ * Um arquivo variável por família, só o subset `latin`, que cobre os acentos
+ * do português (Latin-1 Supplement). Variável porque o site usa quatro pesos
+ * de Inter e três de Space Grotesk: em arquivos estáticos seriam sete
+ * downloads; aqui são dois. Peso total: 22 kB + 48 kB, contra 40 kB dos cinco
+ * cortes de Poppins.
+ *
+ * Os `size-adjust` dos fallbacks aproximam a métrica do Arial à da fonte
+ * final, para o `swap` não empurrar o layout quando a fonte chega (CLS).
+ * As faces "… Fallback" logo abaixo é que fazem isso; as pilhas de
+ * `fontFamily` do tailwind.config.js as citam logo depois da fonte real.
  */
 @font-face {
-  font-family: "Poppins";
+  font-family: "Space Grotesk";
   font-style: normal;
-  font-weight: 400;
+  font-weight: 500 700;
   font-display: swap;
-  src: url("/fonts/poppins-400.woff2") format("woff2");
+  src: url("/fonts/space-grotesk-latin-var.woff2") format("woff2");
 }
 
 @font-face {
-  font-family: "Poppins";
-  font-style: italic;
-  font-weight: 400;
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 700;
   font-display: swap;
-  src: url("/fonts/poppins-400-italic.woff2") format("woff2");
+  src: url("/fonts/inter-latin-var.woff2") format("woff2");
+}
+
+/*
+ * Fallbacks com métrica casada. Sem eles a pilha caía direto na fonte do
+ * sistema, de largura e altura de linha diferentes: o título do hero e todo
+ * o texto reflowavam quando a fonte real chegava.
+ *
+ * Valores medidos nos próprios .woff2 contra o arial.ttf: `size-adjust` pela
+ * largura média das minúsculas ponderada pela frequência das letras (o método
+ * do Capsize/next/font — para a Inter dá os mesmos ~107% deles) e os
+ * `*-override` pelas métricas verticais (`hhea`) divididas por esse ajuste.
+ * Refazer a conta se o arquivo de fonte mudar.
+ */
+@font-face {
+  font-family: "Space Grotesk Fallback";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans");
+  size-adjust: 110.96%;
+  ascent-override: 88.68%;
+  descent-override: 26.31%;
+  line-gap-override: 0%;
 }
 
 @font-face {
-  font-family: "Poppins";
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url("/fonts/poppins-500.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: "Poppins";
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url("/fonts/poppins-600.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: "Poppins";
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url("/fonts/poppins-700.woff2") format("woff2");
+  font-family: "Inter Fallback";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans");
+  size-adjust: 107.34%;
+  ascent-override: 90.25%;
+  descent-override: 22.47%;
+  line-gap-override: 0%;
 }
 
 /*
@@ -75,43 +83,53 @@
 :root {
   color-scheme: light;
 
-  --page: 255 255 255;
-  --surface: 246 243 252;
+  /* Rebranding: neutros quase sem matiz, para o violeta da marca ser o único
+     ponto de cor da página. Antes o roxo estava no fundo, nos títulos em
+     gradiente, nos botões e nos cards ao mesmo tempo, e nenhum deles se
+     destacava. Contrastes medidos (WCAG): ink 18,5:1, ink-secondary 11:1,
+     ink-muted 6,5:1, accent 6,5:1 e signal 5,3:1 sobre --page. */
+  --page: 251 250 253;
+  --surface: 243 241 249;
   --surface-raised: 255 255 255;
-  --line: 229 231 235;
+  --line: 228 225 238;
 
-  --ink: 17 24 39;
-  --ink-secondary: 55 65 81;
-  --ink-muted: 75 85 99;
+  --ink: 15 13 26;
+  --ink-secondary: 59 54 80;
+  --ink-muted: 94 88 115;
 
   --accent: 107 58 204;
   --accent-strong: 90 45 184;
   --focus: 121 71 223;
+  --signal: 4 120 87;
 
   /* O rodapé é a âncora escura no claro e a superfície mais clara no escuro:
      a cor não muda, o papel sim. */
-  --footer: 42 20 84;
-  --footer-muted: 156 163 175;
+  --footer: 15 13 26;
+  --footer-muted: 166 160 189;
 }
 
 .dark {
   color-scheme: dark;
 
-  --page: 14 10 26;
-  --surface: 21 16 43;
-  --surface-raised: 29 22 64;
-  --line: 44 33 80;
+  /* Escuro quase preto, com um resto de violeta: continua reconhecível como
+     deste site, mas deixa de ser um roxo chapado. Contrastes sobre --page:
+     ink 17,7:1, ink-secondary 11,8:1, ink-muted 7:1, accent 8:1. */
+  --page: 9 8 15;
+  --surface: 18 16 28;
+  --surface-raised: 26 23 40;
+  --line: 40 36 58;
 
-  --ink: 233 227 255;
-  --ink-secondary: 212 199 255;
-  --ink-muted: 177 151 232;
+  --ink: 242 240 250;
+  --ink-secondary: 201 196 222;
+  --ink-muted: 156 150 181;
 
   --accent: 177 151 232;
   --accent-strong: 212 199 255;
   --focus: 177 151 232;
+  --signal: 52 211 153;
 
-  --footer: 42 20 84;
-  --footer-muted: 177 151 232;
+  --footer: 18 16 28;
+  --footer-muted: 156 150 181;
 }
 
 @tailwind base;
@@ -128,6 +146,11 @@
 
   html {
     scroll-behavior: smooth;
+    /* O header sticky cobre o topo da janela. O `scroll-margin-top` abaixo só
+       vale para âncoras; isto vale também para o foco de teclado: com Shift+Tab
+       o navegador rola o controle focado para a borda de cima, e sem a folga
+       ele ficaria escondido atrás da barra (WCAG 2.4.11). */
+    scroll-padding-top: 6rem;
   }
 
   /* O header é sticky: sem isto, pular para uma âncora deixa o título da
@@ -136,6 +159,13 @@
   [id="main-content"],
   .article-heading {
     scroll-margin-top: 6rem;
+  }
+
+  /* Seção que recebeu foco por programa, vinda de um link do menu mobile.
+     Mesmo motivo do `outline-none` do `<main>`: é foco de destino, e um
+     contorno em volta da seção inteira seria só ruído. */
+  section[id][tabindex="-1"]:focus {
+    outline: none;
   }
 
   body {
@@ -149,7 +179,10 @@
     transition:
       background-color 300ms ease,
       color 300ms ease;
-    font-family: "Poppins", sans-serif;
+    @apply font-sans;
+    /* cv11: "a" de um andar só; ss01: dígitos abertos. Os dois deixam a
+       Inter menos genérica sem custar nada além de um atributo. */
+    font-feature-settings: "cv11", "ss01";
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -223,6 +256,21 @@
     animation: gradient 4s ease infinite;
   }
 
+  /* Sinal que desce o trilho de observabilidade do diagrama de camadas.
+     CSS próprio porque anima `top` de 0 a 100% do trilho — com `transform`
+     o percentual seria da bolinha, não do trilho. É um elemento de 8px fora
+     do fluxo, então o custo de layout é desprezível. O bloco de
+     prefers-reduced-motion zera a duração: sem `fill-mode`, ele volta ao
+     estilo base e fica parado e visível no topo do trilho.
+
+     Uma descida só, não `infinite`: WCAG 2.2.2 pede controle de pausa para
+     movimento automático que passe de 5 s, e decoração não é exceção. Uma
+     passada de 3,2 s mostra o sinal e termina no mesmo estado do modo
+     reduzido. */
+  .animate-rail-signal {
+    animation: rail-signal 3.2s cubic-bezier(0.65, 0, 0.35, 1) 1;
+  }
+
   /* Marcador do fallback: qualquer seção com cena declara este elemento com
      a sua cor de fundo. Ele é o que aparece no tier "off", sem WebGPU/WebGL2
      e até o experience assumir — e precisa se apagar quando ele assume,
@@ -244,7 +292,22 @@
     background:
       radial-gradient(120% 90% at 70% 30%, #7947df55 0%, transparent 55%),
       radial-gradient(90% 80% at 20% 80%, #2a176099 0%, transparent 60%),
-      #0e0a1a;
+      #09080f;
+  }
+
+  /* Malha de pontos do hero: textura de "papel milimetrado" que remete a
+     especificação técnica. Fica POR CIMA do fallback e do canvas, então
+     aparece igual com ou sem WebGL, e a máscara a apaga nas bordas para não
+     competir com o texto. CSS próprio porque a máscara radial com dois stops
+     não tem utilitário no Tailwind v3. */
+  .hero-grid {
+    background-image: radial-gradient(
+      rgb(255 255 255 / 0.09) 1px,
+      transparent 1px
+    );
+    background-size: 28px 28px;
+    mask-image: radial-gradient(ellipse 80% 70% at 30% 40%, #000 30%, transparent 80%);
+    -webkit-mask-image: radial-gradient(ellipse 80% 70% at 30% 40%, #000 30%, transparent 80%);
   }
 }
 
@@ -291,7 +354,7 @@
    caso em que o CLAUDE.md abre exceção. Tudo fica escopado em
    `.article-content` para não vazar para o resto do site. */
 .article-content {
-  @apply font-poppins text-body-md leading-relaxed text-ink-secondary;
+  @apply font-sans text-body-md leading-relaxed text-ink-secondary;
 }
 
 .article-content > * + * {
@@ -306,8 +369,8 @@
 }
 
 .article-anchor {
-  @apply ml-2 align-middle text-primary-400 no-underline opacity-0 transition-opacity duration-200;
-  @apply focus:outline-none focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-primary-500;
+  @apply ml-2 align-middle text-accent no-underline opacity-0 transition-opacity duration-200;
+  @apply focus:outline-none focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-focus;
 }
 
 .article-heading:hover .article-anchor,
@@ -316,11 +379,11 @@
 }
 
 .article-content h2 {
-  @apply mt-12 text-heading-xl font-bold leading-snug text-ink md:text-display-sm;
+  @apply mt-12 font-display text-heading-xl font-bold leading-snug text-ink md:text-display-sm;
 }
 
 .article-content h3 {
-  @apply mt-9 text-heading-lg font-semibold leading-snug text-ink;
+  @apply mt-9 font-display text-heading-lg font-semibold leading-snug text-ink;
 }
 
 .article-content h4 {
@@ -331,8 +394,11 @@
   @apply font-semibold text-ink;
 }
 
+/* `text-accent`, e não `primary-600`: o roxo fixo dava 2,95:1 sobre a página
+   escura (WCAG pede 4,5:1). O token troca com o tema — 6,5:1 no claro, 8:1 no
+   escuro. */
 .article-content a {
-  @apply text-primary-600 underline underline-offset-4 transition-colors duration-300 hover:text-accent-strong;
+  @apply text-accent underline underline-offset-4 transition-colors duration-300 hover:text-accent-strong;
 }
 
 .article-content ul {
@@ -364,15 +430,15 @@
 }
 
 .article-code-bar {
-  @apply flex items-center justify-between gap-4 border-b border-[#2c2150] bg-[#1d1640] px-4 py-2;
+  @apply flex items-center justify-between gap-4 border-b border-[#28243a] bg-[#1a1728] px-4 py-2;
 }
 
 .article-code-lang {
-  @apply font-poppins text-body-xs font-semibold uppercase tracking-wider text-[#b8a6f0];
+  @apply font-mono text-body-xs font-semibold uppercase tracking-wider text-[#b8a6f0];
 }
 
 .article-code-copy {
-  @apply rounded-md px-2 py-1 font-poppins text-body-xs font-medium text-[#b8a6f0];
+  @apply rounded-md px-2 py-1 font-sans text-body-xs font-medium text-[#b8a6f0];
   @apply transition-colors duration-200 hover:bg-white/10 hover:text-white;
   @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-300;
 }
@@ -380,6 +446,9 @@
 .article-code-pre {
   /* rolagem horizontal fica DENTRO do bloco: a página nunca rola de lado */
   @apply overflow-x-auto p-4 text-body-sm leading-[1.7] md:p-5;
+  /* focável (`tabindex="0"`, para rolar por teclado): o anel fica por dentro,
+     porque o `overflow-hidden` da figura cortaria um anel externo */
+  @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-300;
 }
 
 .article-code-pre code {
@@ -459,6 +528,23 @@
 
 
 /* Keyframes */
+@keyframes rail-signal {
+  0% {
+    top: 0;
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
+}
+
 @keyframes float {
   0%,
   100% {
