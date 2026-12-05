@@ -6,6 +6,7 @@ export const SECTION_IDS = [
   "self",
   "career",
   "services",
+  "work",
   "skills",
   "projects",
   "articles",
@@ -34,6 +35,10 @@ export const getLinks = (t: TFunction<"component", undefined>) => [
   {
     href: sectionHref("services"),
     label: t("navigation-bar.services"),
+  },
+  {
+    href: sectionHref("work"),
+    label: t("navigation-bar.work"),
   },
   {
     href: sectionHref("skills"),

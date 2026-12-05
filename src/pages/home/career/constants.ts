@@ -38,6 +38,8 @@ export const getCareer = (
           t("career.items.fretebras.challenges.tracking"),
           t("career.items.fretebras.challenges.federation"),
           t("career.items.fretebras.challenges.bff"),
+          t("career.items.fretebras.challenges.quality"),
+          t("career.items.fretebras.challenges.ai"),
         ],
       },
     ],

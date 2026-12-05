@@ -32,7 +32,7 @@
     "title": "The system around the code.",
     "paragraphs": {
       "start": "I started in mobile, with React Native and native Android integration — embedding a React Native app inside an existing Kotlin/Java application is still one of the hardest problems I've solved. Then came real financial products: fuel payments, cashback, cards and credit.",
-      "now": "Today I work in Fretebras' fintech unit, across products: 9 Micro Frontends, 6 BFFs owned by the frontend team, and a 4-developer pool I helped found — from the operating model to guidelines and technical prioritization. I'm the team's main technical reference for architecture, RFCs, code review and mentoring.",
+      "now": "Today I work in Fretebras' fintech unit, across products: Micro Frontends, BFFs owned by the frontend team itself, and a frontend pool I helped found — from the operating model to guidelines and technical prioritization. I'm the team's main technical reference for architecture, RFCs, code review and mentoring.",
       "focus": "What interests me is the system around the code: standards, platforms, observability and developer experience."
     },
     "quote": "Solving a problem once, in the right place, and shipping that solution to every application that needs it.",
@@ -82,14 +82,16 @@
           "pool": "The fintech Frontend Pool: I founded the idea and helped define its operating model, responsibilities, processes, documentation and guidelines. The pilot model was later adopted by the Marketplace as well.",
           "credit": "B2B Credit and B2C Credit, working across BaaS and Payments at the same time.",
           "banking": "Corporate internet banking: digital account, debit, credit, statements, PIX, cards and TED.",
-          "platform": "Shared platform: Toolkit SDK, Tracking SDK, Error Notifier SDK, and rolling out the Fretebras Design System across the applications."
+          "platform": "Shared platform: in-house SDKs for tracking, utilities and error reporting, and rolling out the company Design System across the applications."
         },
         "challenges": {
           "pool": "Getting the Pool off the ground: a new team model needs criteria for what it takes on, how work is distributed and how technical debt is prioritized before it becomes routine — and someone holding that up through code review, RFCs/ADRs and mentoring.",
-          "duplication": "Entity rules duplicated in every Micro Frontend: CPF, CNPJ, documents, dates. I centralized them in the Toolkit SDK, which now also ships in the templates for new MFEs. When alphanumeric CNPJ arrived in 2026, the change happened in one place.",
-          "tracking": "Tracking costs that no longer held up with the off-the-shelf solution. The Tracking SDK became the orchestrator between applications and the collector, with batching, retry with backoff, failure persistence in IndexedDB and context enrichment, handing events to a BFF and from there to Kafka.",
+          "duplication": "Entity rules duplicated in every Micro Frontend: CPF, CNPJ, documents, dates. I centralized them in a shared utilities SDK, which now also ships in the templates for new MFEs. When alphanumeric CNPJ arrived in 2026, the change happened in one place.",
+          "tracking": "Tracking costs that no longer held up with the off-the-shelf solution. An in-house tracking SDK became the orchestrator between applications and the collector, with batching, retry with backoff, failure persistence in IndexedDB and context enrichment, handing events to a BFF and from there to Kafka.",
           "federation": "Module Federation charges rent in production: I worked through runtime issues, cross-remote communication via context and events, and chunk loading.",
-          "bff": "Making the case that frontend should own its own BFFs — and then building them from scratch: architecture, templates, endpoints, authentication and authorization (including DPoP) and observability."
+          "bff": "Making the case that frontend should own its own BFFs — and then building them from scratch: architecture, templates, endpoints, authentication and authorization (including DPoP) and observability.",
+          "quality": "Raising the engineering floor across repositories: a mandatory two-approval gate, secret scanning, fixes to the central pipeline's gates, and fixing credential and sensitive-data exposure.",
+          "ai": "AI applied to the workflow: a Figma plugin that turns a screen into a spec AI coding agents can read, with annotated markdown, resolved design tokens, an HTML catalog and an accessibility review."
         },
         "stack": "React · TypeScript · Node.js · NestJS · React Native · Webpack · Module Federation · MongoDB · Kafka · Grafana · Rancher"
       },
@@ -119,11 +121,11 @@
     "items": {
       "mobile": {
         "title": "Frontend Architecture",
-        "description": "React, TypeScript, Micro Frontends and Module Federation. Building remotes, wiring cross-MFE communication through context and events, and evolving an ecosystem of nine applications in production."
+        "description": "React, TypeScript, Micro Frontends and Module Federation. Building remotes, wiring cross-MFE communication through context and events, and evolving an ecosystem of applications in production."
       },
       "web": {
         "title": "Frontend Platforms",
-        "description": "Shared SDKs, Design Systems, templates and guidelines. I built the Toolkit SDK, which centralizes entities and rules that used to be duplicated in every Micro Frontend — when alphanumeric CNPJ arrived, the change happened in a single place."
+        "description": "Shared SDKs, Design Systems, templates and guidelines. I built a utilities SDK that centralizes entities and rules that used to be duplicated in every Micro Frontend — when alphanumeric CNPJ arrived, the change happened in a single place."
       },
       "design": {
         "title": "BFF & Backend Integration",
@@ -131,7 +133,47 @@
       },
       "backend": {
         "title": "Observability & Engineering",
-        "description": "Tracking and error monitoring through in-house SDKs, traceable events aligned with OpenTelemetry, Kafka, Grafana and Rancher. The Tracking SDK decoupled applications from the collector and brought product tracking costs down."
+        "description": "Tracking and error monitoring through in-house SDKs, traceable events aligned with OpenTelemetry, Kafka, Grafana and Rancher. The tracking SDK decoupled applications from the collector and brought product tracking costs down."
+      }
+    }
+  },
+  "work": {
+    "eyebrow": "Selected work",
+    "title": "Problems solved once.",
+    "description": "Three pieces of work from Fretebras' fintech unit, told as problem, approach and outcome. No screenshots or internal numbers: the work belongs to the company, the thinking is mine.",
+    "context": "Fretebras · Fintech",
+    "labels": {
+      "role": "My role",
+      "problem": "Problem",
+      "approach": "Approach",
+      "outcome": "Outcome",
+      "stack": "Stack"
+    },
+    "items": {
+      "observability": {
+        "title": "End-to-end observability across micro-frontends",
+        "role": "Designed and rolled out trace propagation across frontends, BFFs and gateways.",
+        "problem": "Product events, frontend errors and backend traces lived in separate tools with no shared identifier. Investigating a failure meant lining up timestamps by hand across a host, its micro-frontends, BFFs and services.",
+        "approach": "Propagated W3C Trace Context (traceparent) from the host and every micro-frontend through BFFs and gateways, and standardized it across the platform's repositories. Built it into the tracking and error SDKs and the micro-frontend template, so new apps are traceable from day one. Standardized error boundaries between host and remotes and wrote the error-reporting strategy as an ADR.",
+        "outcome": "A single trace ID now connects a user action to the backend request, the database query and the message published to Kafka. Debugging starts from the screen the user saw, not from guesswork."
+      },
+      "sdks": {
+        "title": "Shared SDKs as the platform's foundation",
+        "role": "Author of the tracking and utilities SDKs, co-author of the error SDK, and lead on their adoption.",
+        "problem": "Every micro-frontend reimplemented the same things: document validation and masks, product analytics through a third-party vendor, error capture. Rules drifted between apps, and every change meant one pull request per application.",
+        "approach": "Three TypeScript SDKs published to a private registry: product analytics with batching, retries, session persistence and multiple collectors; utilities and validation, including automatic CPF/CNPJ detection; and error reporting with pluggable collectors, buffering and sampling. All three ship in the micro-frontend template.",
+        "outcome": "Adopted across the unit's frontends, BFFs and back offices, including teams outside my own. The analytics SDK replaced the third-party vendor, alphanumeric CNPJ, a regulatory change, shipped in one place, and I led the migration of every consumer to the latest major version."
+      },
+      "onboarding": {
+        "title": "Rewriting a legacy account-opening flow",
+        "role": "Main author, end to end: architecture, screens, tests, pipeline and release.",
+        "problem": "The business-account opening flow was a legacy app the team carried as technical debt, and it wasn't designed for mobile, which is where most people opening an account through the platform actually are.",
+        "approach": "Rebuilt it from scratch with React 19 and Vite on the company design system, responsive from 320 px to desktop. End-to-end tests with Playwright over MSW mocks, technical docs for every screen, and tracking, error reporting and tracing wired in from the first commit. Shipped with a full pipeline: lint, secret scanning and an approval gate.",
+        "outcome": "In production about five weeks after the first commit, replacing the legacy app. The process became the proposed playbook for migrating the remaining legacy flows.",
+        "highlight": {
+          "value": "~5 weeks",
+          "label": "from the first commit to production"
+        }
       }
     }
   },
@@ -147,7 +189,7 @@
     }
   },
   "projects": {
-    "eyebrow": "Case studies",
+    "eyebrow": "Side projects",
     "title": "Side projects, real patterns.",
     "description": "Personal projects where I experiment with architecture, engineering patterns and different approaches to building software.",
     "categories": {
@@ -199,9 +241,10 @@
       "about": "About me",
       "services": "Expertise",
       "skills": "Stack",
-      "projects": "Case studies",
+      "projects": "Projects",
       "articles": "Articles",
-      "career": "Career"
+      "career": "Career",
+      "work": "Selected work"
     },
     "tagline": "Frontend architecture, platforms and observability for financial products.",
     "backToTop": "Back to top"

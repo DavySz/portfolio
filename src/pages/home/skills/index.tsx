@@ -11,7 +11,7 @@ export const Skills: React.FC = () => {
     <section className="px-6 py-20 md:py-28" id="skills">
       <div className="mx-auto w-full max-w-content">
         <SectionHeader
-          index="04"
+          index="05"
           eyebrow={t("skills.eyebrow")}
           title={t("skills.title")}
           description={t("skills.description")}
