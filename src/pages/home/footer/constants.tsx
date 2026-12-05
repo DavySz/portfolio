@@ -10,7 +10,6 @@ import { sectionHref } from "../../../hooks/useRoute/use-route";
  * listas de rótulos, mas um endereço só por seção.
  */
 export const getLinks = (t: TFunction<"home", undefined>) => [
-  { label: t("footer.links.home"), href: "/" },
   { label: t("footer.links.about"), href: sectionHref("self") },
   { label: t("footer.links.career"), href: sectionHref("career") },
   { label: t("footer.links.services"), href: sectionHref("services") },

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import {
   isGravityAvailable,
   listenForKonami,
@@ -10,12 +11,21 @@ import type { GravityWorld } from "../../physics/gravity-world";
 /**
  * Orquestra o easter egg: escuta o Konami e carrega a física só na ativação.
  *
- * Não desenha nada. O controle de ligar e desligar é um só, o link do rodapé,
- * que não cai junto e flutua enquanto o modo está ativo — ter um segundo botão
- * "arrumar a página" com outro texto dizia duas coisas para a mesma ação.
+ * Também desenha o botão de sair, enquanto o modo está ativo. Ele morava no
+ * rodapé e virava `fixed` na ativação, mas `fixed` dentro de um ancestral com
+ * `transform` passa a ser relativo a esse ancestral: o contêiner dele caía como
+ * bloco e levava o botão junto, às vezes para fora da tela — e a pessoa ficava
+ * sem saída. Aqui ele é filho do template, fora de qualquer bloco que cai, e
+ * existe em qualquer rota (o Konami também liga o modo dentro dos artigos,
+ * onde não há rodapé da home).
+ *
+ * Os gatilhos (link do rodapé, item do menu mobile, Konami) só ligam; sair é
+ * sempre por aqui ou pelo Esc.
  */
 export const GravityMode: React.FC = () => {
+  const { t } = useTranslation("component");
   const { active } = useGravityMode();
+  const exitRef = useRef<HTMLButtonElement>(null);
   const worldRef = useRef<GravityWorld | null>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
   /**
@@ -40,6 +50,9 @@ export const GravityMode: React.FC = () => {
         : null;
 
     let cancelled = false;
+
+    // Quem ligou pelo teclado precisa achar a saída sem caçar com Tab.
+    exitRef.current?.focus();
 
     const start = async () => {
       await teardownRef.current;
@@ -86,5 +99,19 @@ export const GravityMode: React.FC = () => {
     };
   }, [active]);
 
-  return null;
+  if (!active) return null;
+
+  return (
+    <button
+      ref={exitRef}
+      type="button"
+      onClick={() => setGravityActive(false)}
+      data-no-physics
+      className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 whitespace-nowrap rounded-full bg-primary-500 px-7 py-3
+                 font-sans text-body-md font-semibold text-white shadow-primary transition-colors duration-200 hover:bg-primary-600
+                 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+    >
+      {t("gravity.disable")}
+    </button>
+  );
 };

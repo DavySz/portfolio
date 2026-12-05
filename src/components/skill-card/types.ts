@@ -1,7 +1,16 @@
+import type { IconType } from "react-icons";
+
 export interface SkillCardProps {
   data: {
-    icon: JSX.Element;
+    icon: IconType;
     link: string;
     title: string;
   };
+}
+
+export interface SkillGroup {
+  /** Chave estável, para `key` e para o rótulo traduzido. */
+  id: string;
+  label: string;
+  items: SkillCardProps["data"][];
 }

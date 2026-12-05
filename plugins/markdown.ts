@@ -21,7 +21,7 @@ export interface ArticleHeading {
   level: number;
 }
 
-interface ArticleModule {
+export interface ArticleModule {
   html: string;
   readingMinutes: number;
   headings: ArticleHeading[];
@@ -54,11 +54,14 @@ const LANGUAGE_NAMES: Record<string, string> = {
  * título era português fixo, inclusive dentro dos artigos em inglês — num
  * site cuja regra é que nenhum texto visível nasce escrito no componente.
  */
-type Language = "en" | "pt";
+export type Language = "en" | "pt";
 
-const LABELS: Record<Language, { anchor: string; newTab: string }> = {
-  pt: { anchor: "Link para", newTab: "abre em nova aba" },
-  en: { anchor: "Link to", newTab: "opens in new tab" },
+const LABELS: Record<
+  Language,
+  { anchor: string; newTab: string; code: string }
+> = {
+  pt: { anchor: "Link para", newTab: "abre em nova aba", code: "Código" },
+  en: { anchor: "Link to", newTab: "opens in new tab", code: "Code" },
 };
 
 /** O idioma vive no nome do arquivo: `<slug>.<lang>.md`. */
@@ -78,6 +81,9 @@ const createMarked = (headings: ArticleHeading[], language: Language) => {
     return seen === 0 ? base : `${base}-${seen + 1}`;
   };
 
+  /** Contador dos blocos de código, para os `id` que nomeiam cada figura. */
+  let codeBlocks = 0;
+
   const marked = new Marked({ gfm: true, breaks: false });
 
   marked.use({
@@ -89,13 +95,25 @@ const createMarked = (headings: ArticleHeading[], language: Language) => {
           : escapeHtml(text);
         const label = language ? (LANGUAGE_NAMES[language] ?? language) : "";
 
+        const name = label || labels.code;
+        const nameId = `code-${++codeBlocks}`;
+
         // <figure> com barra: o nome da linguagem dá contexto e a barra vira o
         // lugar do botão de copiar, injetado em runtime pela página do artigo.
-        return `<figure class="article-code" data-language="${language ?? ""}">` +
+        //
+        // `aria-labelledby` aponta só para o nome da linguagem: sem ele o nome
+        // da figura seria o texto inteiro da legenda, botão "Copiar" incluído.
+        //
+        // O `<pre>` rola na horizontal, e no Safari uma área rolável sem foco
+        // é inalcançável por teclado (WCAG 2.1.1). `tabindex="0"` a põe na
+        // ordem de Tab; `role="region"` é o que permite dar nome a ela.
+        return `<figure class="article-code" data-language="${language ?? ""}" aria-labelledby="${nameId}">` +
           `<figcaption class="article-code-bar">` +
-          `<span class="article-code-lang">${escapeHtml(label)}</span>` +
+          `<span id="${nameId}" class="article-code-lang">${escapeHtml(name)}</span>` +
           `</figcaption>` +
-          `<pre class="article-code-pre"><code class="hljs${
+          `<pre class="article-code-pre" tabindex="0" role="region" aria-label="${escapeHtml(
+            label ? `${labels.code}: ${label}` : labels.code
+          )}"><code class="hljs${
             language ? ` language-${language}` : ""
           }">${highlighted}</code></pre>` +
           `</figure>`;
@@ -165,6 +183,28 @@ const slugify = (value: string): string =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/(^-|-$)/g, "");
 
+/**
+ * Converte o markdown de um artigo no módulo que o site importa.
+ *
+ * Separado do plugin para poder ser testado sem o Vite: o plugin só lê o
+ * arquivo e serializa o resultado.
+ */
+export const renderArticle = async (
+  source: string,
+  language: Language
+): Promise<ArticleModule> => {
+  // um coletor por arquivo: o parser é reusado, a lista não pode ser
+  const headings: ArticleHeading[] = [];
+  const html = await createMarked(headings, language).parse(source);
+
+  const words = stripTags(source).split(/\s+/).filter(Boolean).length;
+  return {
+    html,
+    readingMinutes: Math.max(1, Math.round(words / WORDS_PER_MINUTE)),
+    headings,
+  };
+};
+
 export const markdownArticles = (): Plugin => {
   return {
     name: "markdown-articles",
@@ -174,16 +214,7 @@ export const markdownArticles = (): Plugin => {
       if (!id.endsWith(".md")) return null;
 
       const source = readFileSync(id, "utf8");
-      // um coletor por arquivo: o parser é reusado, a lista não pode ser
-      const headings: ArticleHeading[] = [];
-      const html = await createMarked(headings, languageOf(id)).parse(source);
-
-      const words = stripTags(source).split(/\s+/).filter(Boolean).length;
-      const module: ArticleModule = {
-        html,
-        readingMinutes: Math.max(1, Math.round(words / WORDS_PER_MINUTE)),
-        headings,
-      };
+      const module = await renderArticle(source, languageOf(id));
 
       return {
         code: `export default ${JSON.stringify(module)};`,

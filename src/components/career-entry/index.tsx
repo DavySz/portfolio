@@ -12,10 +12,9 @@ import { Text } from "../text";
  * navegador abre o bloco. Um `aria-expanded` na mão daria o mesmo resultado
  * com mais código e mais chance de divergir.
  *
- * O trilho vertical e o marcador são desenhados com borda e um `span`, não com
- * pseudo-elemento em CSS próprio: é uma linha e um círculo, e o Tailwind
- * resolve os dois. O trilho não desce no último item, senão a linha termina no
- * vazio.
+ * Rebranding: no desktop o período e o cargo ficam numa coluna própria à
+ * esquerda, como num currículo editorial, e o trilho corre entre as duas
+ * colunas. No mobile tudo empilha e o trilho fica na borda.
  *
  * `aria-hidden` no marcador porque ele é decoração: a ordem da lista já é a
  * ordem cronológica, e o período está escrito em cada item.
@@ -29,23 +28,32 @@ export const CareerEntry: React.FC<CareerEntryProps> = ({
   stackLabel,
   stack,
   moreLabel,
+  currentLabel,
   isCurrent = false,
   hasNext = true,
 }) => {
   return (
-    <li className="relative flex gap-5 md:gap-7">
-      {/* Coluna da trilha. `shrink-0` para o trilho não afinar quando o
-          conteúdo ao lado cresce. */}
-      <div
-        aria-hidden="true"
-        className="relative flex w-3 shrink-0 justify-center pt-2"
-      >
+    <li className="relative grid grid-cols-[12px_minmax(0,1fr)] gap-x-5 md:grid-cols-[220px_12px_minmax(0,1fr)] md:gap-x-10">
+      {/* Coluna de metadados, só no desktop. No mobile o mesmo texto aparece
+          abaixo do nome da empresa. */}
+      <div className="hidden pt-1 md:block">
+        <Text as="p" variant="label" color="muted" className="text-body-xs">
+          {period}
+        </Text>
+        {isCurrent && (
+          <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-signal/30 bg-signal/10 px-2.5 py-1 font-mono text-body-xs font-medium uppercase tracking-[0.08em] text-signal">
+            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-signal" />
+            {currentLabel}
+          </span>
+        )}
+      </div>
+
+      {/* Coluna da trilha. */}
+      <div aria-hidden="true" className="relative flex justify-center pt-2">
         <span
           className={clsx(
             "relative z-10 h-3 w-3 rounded-full ring-4 ring-page",
-            isCurrent
-              ? "bg-primary-500"
-              : "border-2 border-primary-400 bg-page"
+            isCurrent ? "bg-primary-500" : "border-2 border-primary-400 bg-page"
           )}
         />
         {hasNext && (
@@ -53,31 +61,27 @@ export const CareerEntry: React.FC<CareerEntryProps> = ({
         )}
       </div>
 
-      <div className={clsx("min-w-0 flex-1", hasNext && "pb-10 md:pb-12")}>
-        <div className="flex flex-col gap-1 md:flex-row md:items-baseline md:justify-between md:gap-6">
-          <Text
-            as="h3"
-            variant="cardTitle"
-            color="primary"
-            className="text-heading-md md:text-heading-xl"
-          >
-            {company}
-          </Text>
-          {/* `<time>` exigiria datetime legível por máquina, e o período é um
-              intervalo em texto ("jun 2024 – atual"). Um parágrafo é honesto. */}
-          <Text
-            as="p"
-            variant="cardDescription"
-            color="muted"
-            className="whitespace-nowrap text-body-sm"
-          >
+      <div className={clsx("min-w-0", hasNext && "pb-12 md:pb-16")}>
+        <div className="md:hidden">
+          <Text as="p" variant="label" color="muted" className="mb-2 text-body-xs">
             {period}
+            {isCurrent && (
+              <span className="text-signal"> · {currentLabel}</span>
+            )}
           </Text>
         </div>
+        <Text
+          as="h3"
+          variant="cardTitle"
+          color="primary"
+          className="text-heading-xl md:text-display-sm"
+        >
+          {company}
+        </Text>
 
         <Text
           as="p"
-          variant="cardDescription"
+          variant="bodyText"
           color="accent"
           className="mt-1 text-body-sm font-semibold md:text-body-md"
         >
@@ -86,22 +90,22 @@ export const CareerEntry: React.FC<CareerEntryProps> = ({
 
         <Text
           as="p"
-          variant="cardDescription"
+          variant="bodyText"
           color="secondary"
-          className="mt-3 text-body-sm md:text-body-md"
+          className="mt-4 max-w-[68ch] text-body-md"
         >
           {summary}
         </Text>
 
-        <details className="group mt-4">
+        <details className="group mt-5">
           {/* `list-none` mais a regra do marker do WebKit: o triângulo padrão
               apareceria ao lado do chevron, dois indicadores para um estado. */}
           <summary
-            className="inline-flex cursor-pointer list-none items-center gap-2 rounded-lg px-3 py-2 -mx-3
-                       font-poppins text-body-sm font-semibold text-accent-strong
+            className="inline-flex min-h-[44px] cursor-pointer list-none items-center gap-2 rounded-full border border-line bg-surface-raised px-4
+                       font-sans text-body-sm font-semibold text-ink
                        transition-colors duration-200 ease-out
-                       hover:bg-accent/10
-                       focus:outline-none focus-visible:ring-2 focus-visible:ring-focus
+                       hover:border-accent/60
+                       focus:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-page
                        [&::-webkit-details-marker]:hidden"
           >
             {moreLabel}
@@ -112,7 +116,7 @@ export const CareerEntry: React.FC<CareerEntryProps> = ({
               viewBox="0 0 20 20"
               fill="none"
               stroke="currentColor"
-              className="h-4 w-4 transition-transform duration-200 ease-out group-open:rotate-180"
+              className="h-4 w-4 text-accent transition-transform duration-200 ease-out group-open:rotate-180"
             >
               <path
                 d="M5 7.5 10 12.5 15 7.5"
@@ -123,26 +127,26 @@ export const CareerEntry: React.FC<CareerEntryProps> = ({
             </svg>
           </summary>
 
-          <div className="mt-4 flex flex-col gap-5 border-l-2 border-line pl-5">
+          <div className="mt-5 grid gap-6 rounded-2xl border border-line bg-surface-raised p-6 md:p-8">
             {groups.map((group) => (
               <div key={group.label}>
                 {/* `h4` porque o `h3` é o nome da empresa, que é o `h2` da
                     seção partido em itens. */}
                 <Text
                   as="h4"
-                  variant="cardDescription"
+                  variant="label"
                   color="muted"
-                  className="mb-2 text-body-xs font-semibold uppercase tracking-wider"
+                  className="mb-3 text-body-xs"
                 >
                   {group.label}
                 </Text>
-                <ul className="flex flex-col gap-1.5">
+                <ul className="flex flex-col gap-2">
                   {group.items.map((item) => (
                     <li
                       key={item}
-                      className="relative pl-4 font-poppins text-body-sm leading-relaxed text-ink-secondary
-                                 before:absolute before:left-0 before:top-[0.7em] before:h-1 before:w-1
-                                 before:rounded-full before:bg-primary-400 before:content-['']"
+                      className="relative pl-5 font-sans text-body-sm leading-relaxed text-ink-secondary
+                                 before:absolute before:left-0 before:top-[0.65em] before:h-1.5 before:w-1.5
+                                 before:rounded-sm before:bg-primary-400 before:content-['']"
                     >
                       {item}
                     </li>
@@ -154,17 +158,17 @@ export const CareerEntry: React.FC<CareerEntryProps> = ({
             <div>
               <Text
                 as="h4"
-                variant="cardDescription"
+                variant="label"
                 color="muted"
-                className="mb-2 text-body-xs font-semibold uppercase tracking-wider"
+                className="mb-3 text-body-xs"
               >
                 {stackLabel}
               </Text>
               <Text
                 as="p"
-                variant="cardDescription"
+                variant="bodyText"
                 color="secondary"
-                className="text-body-sm"
+                className="font-mono text-body-sm"
               >
                 {stack}
               </Text>

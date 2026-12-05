@@ -22,7 +22,7 @@ import type { Feature, FrameContext } from "../types";
  * o shader precisa do valor numérico, então é o único lugar do experience que
  * repete o hex da marca. Se o token do tema mudar, mudar aqui também.
  */
-const DEEP = 0x0e0a1a;
+const DEEP = 0x09080f;
 const MID = 0x2a1760;
 const BRAND = 0x7947df;
 

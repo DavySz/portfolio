@@ -43,7 +43,7 @@ export const ReadingProgress: React.FC = () => {
       className="fixed inset-x-0 top-0 z-50 h-0.5 bg-transparent"
     >
       <div
-        className="h-full origin-left bg-gradient-to-r from-primary-500 to-primary-900"
+        className="h-full origin-left bg-primary-500"
         style={{ transform: `scaleX(${progress})` }}
       />
     </div>

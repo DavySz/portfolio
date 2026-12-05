@@ -14,15 +14,15 @@ export const SECTION_IDS = [
 /**
  * Os destinos do menu, na ordem em que aparecem.
  *
+ * "Início" saiu da lista no rebranding: a marca (`Wordmark`) no canto
+ * esquerdo é o caminho para o topo, como em qualquer site — repetir como
+ * link gastava espaço justamente na barra que já estourava em português.
+ *
  * Os `href` passam por `sectionHref` em vez de serem `#self` escritos à mão:
  * um fragmento puro é relativo ao documento atual, e o menu também é servido
  * dentro dos artigos — lá `#self` virava uma seção inexistente daquele texto.
  */
 export const getLinks = (t: TFunction<"component", undefined>) => [
-  {
-    href: "/",
-    label: t("navigation-bar.home"),
-  },
   {
     href: sectionHref("self"),
     label: t("navigation-bar.about"),

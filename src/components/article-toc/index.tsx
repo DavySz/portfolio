@@ -26,7 +26,7 @@ export const ArticleToc: React.FC<ArticleTocProps> = ({ headings, label }) => {
       aria-label={label}
       className="hidden xl:block sticky top-32 max-h-[70vh] overflow-y-auto"
     >
-      <p className="mb-4 font-poppins text-body-xs font-semibold uppercase tracking-wider text-ink-muted">
+      <p className="mb-4 font-mono text-body-xs font-semibold uppercase tracking-wider text-ink-muted">
         {label}
       </p>
       <ul className="flex flex-col gap-2 border-l border-line">
@@ -36,7 +36,7 @@ export const ArticleToc: React.FC<ArticleTocProps> = ({ headings, label }) => {
               href={`#${heading.id}`}
               aria-current={heading.id === active ? "true" : undefined}
               className={clsx(
-                "-ml-px block border-l-2 py-1 font-poppins text-body-sm transition-colors duration-200",
+                "-ml-px block border-l-2 py-1 font-sans text-body-sm transition-colors duration-200",
                 heading.level === 3 ? "pl-6" : "pl-4",
                 "focus:outline-none focus-visible:ring-2 focus-visible:ring-focus",
                 heading.id === active

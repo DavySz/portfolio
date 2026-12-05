@@ -45,19 +45,19 @@
     />
     <meta
       name="theme-color"
-      content="#0E0A1A"
+      content="#09080F"
       media="(prefers-color-scheme: dark)"
     />
     <meta name="author" content="Davy de Souza Assuncao" />
 
-    <!-- Poppins é self-hospedada (@font-face em src/index.css), então não há
-         mais preconnect: nenhum host de terceiro entra no caminho crítico.
-         Só o corte do <h1> é pré-carregado; os outros quatro chegam quando o
-         CSS pede. `crossorigin` é obrigatório em preload de fonte, mesmo na
-         mesma origem — sem ele o navegador baixa duas vezes. -->
+    <!-- As fontes são self-hospedadas (@font-face em src/index.css), então
+         não há preconnect: nenhum host de terceiro entra no caminho crítico.
+         Só a Space Grotesk, que desenha o <h1>, é pré-carregada (22 kB); a
+         Inter chega quando o CSS pede. `crossorigin` é obrigatório em preload
+         de fonte, mesmo na mesma origem — sem ele o navegador baixa duas vezes. -->
     <link
       rel="preload"
-      href="/fonts/poppins-700.woff2"
+      href="/fonts/space-grotesk-latin-var.woff2"
       as="font"
       type="font/woff2"
       crossorigin

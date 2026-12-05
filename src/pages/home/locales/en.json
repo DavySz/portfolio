@@ -1,18 +1,71 @@
 {
   "hero": {
     "me": "Davy de Souza Assunção",
-    "role": "Senior Frontend Engineer focused on architecture, platforms and frontend at scale",
+    "eyebrow": "Senior Frontend Engineer · Fintech",
+    "status": "Open to new conversations",
+    "role": "Frontend architecture for financial products at scale.",
     "description": "I build and evolve frontend ecosystems that outgrow a single application — Micro Frontends, BFFs, shared SDKs and observability. Currently in Fretebras' fintech unit, supporting credit, BaaS and payments products.",
-    "download": "Download CV"
+    "download": "Download CV",
+    "photoAlt": "Portrait of Davy de Souza Assunção",
+    "caption": {
+      "label": "Currently",
+      "value": "Fretebras · Fintech unit"
+    },
+    "highlights": {
+      "label": "Highlights",
+      "years": {
+        "value": "{{count}}+",
+        "label": "years building financial products"
+      },
+      "articles": {
+        "value": "{{count}}",
+        "label": "articles on frontend architecture"
+      },
+      "layers": {
+        "value": "MFE · BFF · SDK",
+        "label": "the layers I design and own"
+      }
+    }
   },
   "self": {
-    "title": "About me",
-    "description": "I started in mobile, with React Native and native Android integration — embedding a React Native app inside an existing Kotlin/Java application is still one of the hardest problems I've solved. Then came real financial products: fuel payments, cashback, cards and credit. Today I work in Fretebras' fintech unit, across products: 9 Micro Frontends, 6 BFFs owned by the frontend team, and a 4-developer pool I helped found — from the operating model to guidelines and technical prioritization. I'm the team's main technical reference for architecture, RFCs, code review and mentoring. What interests me is the system around the code: standards, platforms, observability and developer experience. Solving a problem once, in the right place, and shipping that solution to every application that needs it.",
-    "download": "Download CV"
+    "eyebrow": "About",
+    "title": "The system around the code.",
+    "paragraphs": {
+      "start": "I started in mobile, with React Native and native Android integration — embedding a React Native app inside an existing Kotlin/Java application is still one of the hardest problems I've solved. Then came real financial products: fuel payments, cashback, cards and credit.",
+      "now": "Today I work in Fretebras' fintech unit, across products: 9 Micro Frontends, 6 BFFs owned by the frontend team, and a 4-developer pool I helped found — from the operating model to guidelines and technical prioritization. I'm the team's main technical reference for architecture, RFCs, code review and mentoring.",
+      "focus": "What interests me is the system around the code: standards, platforms, observability and developer experience."
+    },
+    "quote": "Solving a problem once, in the right place, and shipping that solution to every application that needs it.",
+    "download": "Download CV",
+    "layers": {
+      "caption": "How I think about the frontend",
+      "rail": "Observability across every layer",
+      "solvedOnce": "Solved once",
+      "items": {
+        "product": {
+          "name": "Products",
+          "detail": "Credit, banking and payments"
+        },
+        "mfe": {
+          "name": "Micro Frontends",
+          "detail": "Independent remotes with Module Federation"
+        },
+        "bff": {
+          "name": "BFFs",
+          "detail": "Owned by frontend: auth, contracts, integration"
+        },
+        "platform": {
+          "name": "Platform",
+          "detail": "Shared SDKs, Design System, templates"
+        }
+      }
+    }
   },
   "career": {
-    "title": "Career",
+    "eyebrow": "Career",
+    "title": "From features to ecosystems.",
     "description": "Two companies, three roles, and the shift from shipping features to designing the ecosystem around them.",
+    "current": "Current",
     "more": "More details",
     "labels": {
       "products": "Products and areas",
@@ -60,7 +113,8 @@
     }
   },
   "services": {
-    "title": "Expertise",
+    "eyebrow": "Expertise",
+    "title": "Four areas, one platform mindset.",
     "description": "The four areas I work across today: from frontend system architecture to the platforms other teams build on.",
     "items": {
       "mobile": {
@@ -82,51 +136,75 @@
     }
   },
   "skills": {
-    "title": "Stack",
-    "description": "Tools and technologies I use to build, evolve and keep frontend ecosystems running in production."
+    "eyebrow": "Stack",
+    "title": "Tools I ship with.",
+    "description": "Tools and technologies I use to build, evolve and keep frontend ecosystems running in production.",
+    "groups": {
+      "frontend": "Frontend",
+      "backend": "BFF & Backend",
+      "mobile": "Mobile",
+      "platform": "Observability & Tooling"
+    }
   },
   "projects": {
-    "title": "Case studies",
+    "eyebrow": "Case studies",
+    "title": "Side projects, real patterns.",
     "description": "Personal projects where I experiment with architecture, engineering patterns and different approaches to building software.",
+    "categories": {
+      "mobile": "Mobile app",
+      "web": "Web app"
+    },
     "items": {
       "quezzy": {
-        "title": "Quezzy - Gamified mobile app that makes learning more interactive."
+        "name": "Quezzy",
+        "description": "Gamified mobile app that makes learning more interactive."
       },
       "poker": {
-        "title": "Planning Poker - Estimation tool for agile teams, exploring real-time collaboration."
+        "name": "Planning Poker",
+        "description": "Estimation tool for agile teams, exploring real-time collaboration."
       },
       "rentx": {
-        "title": "Rentx - Car rental app exploring Offline First and optimistic interfaces."
+        "name": "Rentx",
+        "description": "Car rental app exploring Offline First and optimistic interfaces."
       },
       "finances": {
-        "title": "Go Finances - Mobile finance app for managing transactions, income and expenses."
+        "name": "Go Finances",
+        "description": "Mobile finance app for managing transactions, income and expenses."
       }
     }
   },
   "articles": {
-    "title": "Articles",
+    "eyebrow": "Writing",
+    "title": "Notes from production.",
     "description": "I write about frontend, architecture and observability — what I've learned building and maintaining systems in production.",
     "seeMore": "See all articles"
   },
   "contact": {
-    "title": "Contact",
+    "eyebrow": "Contact",
+    "title": "Let's build something solid.",
     "description": "If you want to talk about frontend engineering, architecture, platforms or an interesting opportunity, this is where to find me.",
+    "emailLabel": "Email",
+    "linkedinLabel": "LinkedIn",
+    "linkedinValue": "Connect on LinkedIn",
+    "phoneLabel": "Phone",
+    "cvLabel": "Résumé",
+    "download": "Download CV",
     "copy": "Copy",
     "copied": "Email address copied",
     "failed": "Could not copy — use the link instead"
   },
   "footer": {
-    "description": "Senior Frontend Engineer focused on architecture, platforms and scalable frontend systems. Currently in Fretebras' fintech unit, working across Micro Frontends, BFFs and observability. Open to conversations about engineering, architecture and good opportunities.",
-    "copyright": "© Built with React, TypeScript and ☕",
+    "copyright": "Built with React, TypeScript and three.js",
     "links": {
-      "home": "Home",
       "about": "About me",
       "services": "Expertise",
       "skills": "Stack",
       "projects": "Case studies",
       "articles": "Articles",
       "career": "Career"
-    }
+    },
+    "tagline": "Frontend architecture, platforms and observability for financial products.",
+    "backToTop": "Back to top"
   },
   "seo": {
     "title": "Davy de Souza Assunção | Senior Frontend Engineer — Architecture & Platforms",

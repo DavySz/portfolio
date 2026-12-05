@@ -75,6 +75,22 @@ export const isPlainLeftClick = (
   !event.defaultPrevented;
 
 /**
+ * `decodeURIComponent` que não derruba a página.
+ *
+ * Um `%` solto ou incompleto (`/artigos/100%`, `#%E0%A4%A`) faz o original
+ * lançar `URIError` — e a rota é lida no boot, antes do primeiro render: uma
+ * URL malformada colada de algum lugar deixava a tela em branco. Devolve
+ * `null` em vez de lançar, e quem chama decide o que isso significa.
+ */
+export const safeDecode = (value: string): string | null => {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return null;
+  }
+};
+
+/**
  * Lê a rota do caminho atual.
  *
  * Tolera barra final mesmo com `trailingSlash: false` na Vercel: o
@@ -88,12 +104,13 @@ export const parseRoute = (pathname: string, hash = ""): ArticleRoute => {
     return { slug: null, heading: null };
   }
 
-  const slug = decodeURIComponent(trimmed.slice(ARTICLE_PATH.length + 1));
-  if (!slug || slug.includes("/")) return { slug: slug || null, heading: null };
+  /* Um slug é um segmento só. `/artigos/a/b` não é artigo nenhum: devolver
+     `"a/b"` fazia o `isAppRoute` aceitar o caminho e o clique virar a tela de
+     "artigo não encontrado", em vez de deixar o servidor responder. */
+  const slug = safeDecode(trimmed.slice(ARTICLE_PATH.length + 1));
+  if (!slug || slug.includes("/")) return { slug: null, heading: null };
 
-  const heading = hash.startsWith("#")
-    ? decodeURIComponent(hash.slice(1))
-    : "";
+  const heading = hash.startsWith("#") ? safeDecode(hash.slice(1)) : null;
 
   return { slug, heading: heading || null };
 };
@@ -107,7 +124,7 @@ export const parseRoute = (pathname: string, hash = ""): ArticleRoute => {
 export const legacyHashToPath = (hash: string): string | null => {
   if (!hash.startsWith(LEGACY_ARTICLE_HASH)) return null;
 
-  const rest = decodeURIComponent(hash.slice(LEGACY_ARTICLE_HASH.length));
+  const rest = safeDecode(hash.slice(LEGACY_ARTICLE_HASH.length));
   if (!rest) return null;
 
   const separator = rest.indexOf("/");
@@ -141,6 +158,19 @@ export const redirectLegacyHash = (): void => {
 
 type DocumentWithTransition = Document & {
   startViewTransition?: (callback: () => void) => unknown;
+};
+
+/**
+ * Leva o foco de teclado para a página nova depois de uma troca de rota.
+ *
+ * Numa SPA o link clicado é desmontado junto com a página velha, e o foco cai
+ * no `<body>`: o próximo Tab recomeça do topo e o leitor de tela não diz nada
+ * (WCAG 2.4.3). O `<main>` já é focável por programa (`tabIndex={-1}`, por
+ * causa do skip link). `preventScroll` porque quem decide a rolagem é a
+ * navegação — topo, posição restaurada ou seção perseguida —, não o foco.
+ */
+const focusPage = (): void => {
+  document.getElementById("main-content")?.focus({ preventScroll: true });
 };
 
 /** A URL atual inteira, do jeito que o histórico a guarda. */
@@ -335,11 +365,15 @@ export const useArticleRoute = (): ArticleRoute => {
       if (typeof doc.startViewTransition === "function") {
         doc.startViewTransition(() => {
           flushSync(() => apply(next));
+          focusPage();
         });
         return;
       }
 
+      // O `<main>` não é desmontado na troca, então o foco não precisa
+      // esperar o render.
       apply(next);
+      focusPage();
     };
 
     window.addEventListener("popstate", onNavigate);
@@ -416,7 +450,7 @@ export const useAnchorScroll = (enabled: boolean): void => {
 
     if (!entry.hash) return;
 
-    const id = decodeURIComponent(entry.hash.slice(1));
+    const id = safeDecode(entry.hash.slice(1));
     if (!id || document.getElementById(id)) return;
 
     return landWhenSettled(id);

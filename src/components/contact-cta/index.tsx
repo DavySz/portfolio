@@ -27,6 +27,7 @@ import type { ContactCtaProps } from "./types";
  */
 export const ContactCta: React.FC<ContactCtaProps> = ({
   full = false,
+  compact = false,
   onNavigate,
 }) => {
   const { t } = useTranslation("component");
@@ -45,12 +46,13 @@ export const ContactCta: React.FC<ContactCtaProps> = ({
         BASE_CLASSES,
         surfaceClasses("primary"),
         shapeClasses("primary", true),
+        compact && "!px-5 [&>span]:text-body-sm",
         full && "w-full"
       )}
     >
-      <p className={clsx(LABEL_CLASSES, labelClasses("primary"))}>
+      <span className={clsx(LABEL_CLASSES, labelClasses("primary"))}>
         {t("navigation-bar.hire-me")}
-      </p>
+      </span>
     </a>
   );
 };

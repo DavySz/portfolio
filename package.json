@@ -9,6 +9,7 @@
     "build:analyze": "tsc -b && vite build && open dist/bundle-analysis.html",
     "lint": "eslint .",
     "test": "vitest run",
+    "test:dist": "vitest run --mode dist",
     "preview": "vite preview",
     "assets:decoders": "node scripts/assets/copy-decoders.js",
     "assets:test-cube": "node scripts/assets/make-test-cube.js",

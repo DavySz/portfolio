@@ -1,46 +1,49 @@
 import { useTranslation } from "react-i18next";
 import { SkillCard } from "../../../components/skill-card";
+import { SectionHeader } from "../../../components/section-header";
 import { Text } from "../../../components/text";
-import { SKILLS } from "./constants";
+import { getSkillGroups } from "./constants";
 
 export const Skills: React.FC = () => {
   const { t } = useTranslation("home");
-  return (
-    <section
-      className="flex flex-col items-center justify-center py-16 md:py-24 px-6 xl:px-[100px]"
-      id="skills"
-    >
-      <Text
-        as="h2"
-        variant="sectionTitle"
-        color="gradient"
-        align="center"
-        className="text-display-sm md:text-display-md mb-6"
-      >
-        {t("skills.title")}
-      </Text>
-      <Text
-        as="p"
-        variant="sectionDescription"
-        color="secondary"
-        align="center"
-        className="text-body-md lg:text-body-xl mb-16 leading-relaxed max-w-section"
-      >
-        {t("skills.description")}
-      </Text>
 
-      <div className="flex gap-6 flex-wrap items-center justify-center">
-        {SKILLS.map((skill, index) => (
-          <div
-            key={skill.title}
-            className="animate-fade-in-up"
-            style={{
-              animationDelay: `${index * 0.05}s`,
-            }}
-          >
-            <SkillCard data={skill} />
-          </div>
-        ))}
+  return (
+    <section className="px-6 py-20 md:py-28" id="skills">
+      <div className="mx-auto w-full max-w-content">
+        <SectionHeader
+          index="04"
+          eyebrow={t("skills.eyebrow")}
+          title={t("skills.title")}
+          description={t("skills.description")}
+        />
+
+        {/* Uma linha por grupo: rótulo à esquerda, pílulas à direita. Linhas
+            em vez de cards porque o conteúdo de cada grupo é curto e a
+            divisória basta para separar. */}
+        <div className="divide-y divide-line border-y border-line">
+          {getSkillGroups(t).map((group) => (
+            <div
+              key={group.id}
+              className="grid gap-4 py-7 md:grid-cols-[220px_minmax(0,1fr)] md:gap-10"
+            >
+              <Text
+                as="h3"
+                variant="label"
+                color="muted"
+                className="pt-3 text-body-xs"
+              >
+                {group.label}
+              </Text>
+              <ul className="flex flex-wrap gap-2.5">
+                {group.items.map((skill) => (
+                  <li key={skill.title}>
+                    <SkillCard data={skill} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );

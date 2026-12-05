@@ -46,14 +46,32 @@ export const ExperienceRoot: React.FC<ExperienceRootProps> = ({
       }
     };
 
+    /* No tier "low" (Android de entrada, a referência do projeto) o
+       `renderer.init()` e a compilação dos shaders viram tarefas longas no
+       main thread. Com 2 s de teto elas caíam logo depois do LCP, dentro da
+       janela em que a pessoa já toca na página. Lá a cena espera o `load` e
+       um ocioso mais longo: chega depois, mas não disputa o primeiro toque. */
+    const lowTier = quality.tier === "low";
+    const idleTimeout = lowTier ? 6000 : 2000;
+
     // Safari antigo não tem requestIdleCallback
     const hasIdle = "requestIdleCallback" in window;
-    const handle = hasIdle
-      ? window.requestIdleCallback(() => void start(), { timeout: 2000 })
-      : window.setTimeout(() => void start(), 300);
+    let handle = 0;
+    const schedule = () => {
+      handle = hasIdle
+        ? window.requestIdleCallback(() => void start(), {
+            timeout: idleTimeout,
+          })
+        : window.setTimeout(() => void start(), lowTier ? 1500 : 300);
+    };
+
+    const waitForLoad = lowTier && document.readyState !== "complete";
+    if (waitForLoad) window.addEventListener("load", schedule, { once: true });
+    else schedule();
 
     return () => {
       cancelled = true;
+      window.removeEventListener("load", schedule);
       if (hasIdle) window.cancelIdleCallback(handle);
       else window.clearTimeout(handle);
       delete document.documentElement.dataset[LIVE_ATTRIBUTE];
