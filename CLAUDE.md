@@ -37,7 +37,7 @@ Se algum passo não puder ser executado no ambiente, dizer isso explicitamente n
 
 - O trabalho é guiado por specs em `docs/tasks/`. Quando uma task for indicada, ler antes o `README.md` da pasta dela.
 - Uma branch por task, com o nome definido na spec.
-- **Nunca commitar.** Ao terminar: resumo do que mudou, o que ficou pendente de checagem manual e uma sugestão de mensagem em Conventional Commits.
+- **Commitar sim, empurrar não.** Ao terminar uma task, commitar localmente com mensagem em Conventional Commits. `git push` e abertura de PR só quando pedido: o repositório é público, então empurrar é publicar. Ao terminar: resumo do que mudou e o que ficou pendente de checagem manual.
 - Dúvida de produto, conteúdo ou visual que a spec não resolve vira pergunta, não suposição.
 - Citar o **nome** do empregador é permitido. Continua proibido: dados, endpoints, métricas, nomes de sistemas internos e prints de sistemas de empregadores, nem como exemplo. Dado de demonstração é sempre inventado e genérico.
 
