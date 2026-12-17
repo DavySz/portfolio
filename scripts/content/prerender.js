@@ -155,7 +155,7 @@ for (const article of articles) {
   const text = article.en;
   const url = `${SITE}/artigos/${article.slug}`;
   const thumbFile = article.thumb && thumbImports.get(article.thumb);
-  const image = (thumbFile && thumbIndex.get(thumbFile)) || "/images/user.jpeg";
+  const image = (thumbFile && thumbIndex.get(thumbFile)) || "/images/og-card.png";
 
   let html = shell;
   html = setTitle(html, `${text.title} | ${AUTHOR}`);

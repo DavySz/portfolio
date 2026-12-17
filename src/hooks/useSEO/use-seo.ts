@@ -18,7 +18,7 @@ const defaultSEO: Required<SEOProps> = {
   title: "Davy de Souza Assunção",
   description: "",
   keywords: "",
-  image: `${SITE_ORIGIN}/images/user.jpeg`,
+  image: `${SITE_ORIGIN}/images/og-card.png`,
   url: absoluteUrl("/"),
   type: "website",
   locale: "en_US",
