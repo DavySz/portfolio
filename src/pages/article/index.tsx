@@ -209,7 +209,7 @@ export const ArticlePage: React.FC<ArticlePageProps> = ({ slug, heading }) => {
               /* og:image precisa de URL ABSOLUTA: o `src` do thumb é um
                  caminho de raiz (`/assets/...`) e scraper de rede social
                  descarta caminho relativo. */
-              image: absoluteUrl(meta.thumb?.src ?? "/images/user.jpeg"),
+              image: absoluteUrl(meta.thumb?.src ?? "/images/og-card.png"),
               url: articleUrl(meta.slug),
               /* A16: o canonical é sempre o próprio site. Antes apontava
                  para o Medium nos quatro publicados lá, o que mandava o
