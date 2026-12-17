@@ -45,15 +45,14 @@ const OUT_DIR = resolve(ROOT, "public/pdfs");
 /*
  * Espelha `CONTACTS` de `src/shared/constants.ts`. Como em `build-feeds.js`,
  * este script roda em Node puro e não importa o módulo TypeScript — as duas
- * listas devem mudar juntas. O slug do LinkedIn terminava em `0b748318` nos
- * dois PDFs antigos, sem o `0` final: o link do currículo não abria o perfil.
+ * listas devem mudar juntas.
  */
 const CONTACT = {
   phone: "+55 92 99293-9794",
   email: "davydesouzabar@gmail.com",
   site: "davysz.com",
   github: "github.com/DavySz",
-  linkedin: "linkedin.com/in/davy-de-souza-assuncao-0b7483180",
+  linkedin: "linkedin.com/in/davysz",
 };
 
 const NAME = "Davy de Souza Assunção";
@@ -69,7 +68,7 @@ const NAME = "Davy de Souza Assunção";
 const CONTENT = {
   en: {
     headline:
-      "Senior Frontend Engineer · Architecture · Platforms · Micro Frontends · BFF",
+      "Senior Software Engineer · Frontend Architecture · Platforms · Micro Frontends · BFF",
     location: "Manaus, AM, Brazil",
     sections: {
       profile: "PROFILE",
@@ -82,7 +81,7 @@ const CONTENT = {
     experience: [
       {
         company: "Fretebras Internet e Serviços Ltda.",
-        role: "Senior Frontend Engineer",
+        role: "Senior Software Engineer",
         period: "Jun 2025 – Present",
         stack:
           "React · TypeScript · Node.js/NestJS · Micro Frontends · BFF · Kafka",
@@ -101,7 +100,7 @@ const CONTENT = {
       },
       {
         company: "Fretebras Internet e Serviços Ltda.",
-        role: "Mid-level Frontend Engineer",
+        role: "Software Engineer II",
         period: "Jun 2024 – Jun 2025",
         stack: "React · TypeScript · React Native · Kotlin",
         bullets: [
@@ -113,7 +112,7 @@ const CONTENT = {
       },
       {
         company: "Loldesign Soluções Digitais Ltda.",
-        role: "Mid-level Full Stack Engineer",
+        role: "Full Stack Developer",
         period: "Feb 2022 – Jun 2024",
         stack: "React Native · React · TypeScript · Kotlin · Java",
         bullets: [
@@ -154,7 +153,7 @@ const CONTENT = {
   },
   pt: {
     headline:
-      "Senior Frontend Engineer · Arquitetura · Plataformas · Micro Frontends · BFF",
+      "Senior Software Engineer · Arquitetura Frontend · Plataformas · Micro Frontends · BFF",
     location: "Manaus, AM, Brasil",
     sections: {
       profile: "PERFIL",
@@ -167,7 +166,7 @@ const CONTENT = {
     experience: [
       {
         company: "Fretebras Internet e Serviços Ltda.",
-        role: "Desenvolvedor Frontend Sênior",
+        role: "Senior Software Engineer",
         period: "jun 2025 – atual",
         stack:
           "React · TypeScript · Node.js/NestJS · Micro Frontends · BFF · Kafka",
@@ -186,7 +185,7 @@ const CONTENT = {
       },
       {
         company: "Fretebras Internet e Serviços Ltda.",
-        role: "Desenvolvedor Frontend Pleno",
+        role: "Software Engineer II",
         period: "jun 2024 – jun 2025",
         stack: "React · TypeScript · React Native · Kotlin",
         bullets: [
@@ -198,7 +197,7 @@ const CONTENT = {
       },
       {
         company: "Loldesign Soluções Digitais Ltda.",
-        role: "Desenvolvedor Full Stack Pleno",
+        role: "Full Stack Developer",
         period: "fev 2022 – jun 2024",
         stack: "React Native · React · TypeScript · Kotlin · Java",
         bullets: [
