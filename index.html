@@ -129,10 +129,10 @@
     <!-- O site abre em inglês; o useSEO troca os dois na mudança de idioma -->
     <meta property="og:locale" content="en_US" />
     <meta property="og:locale:alternate" content="pt_BR" />
-    <meta
-      property="og:site_name"
-      content="Davy de Souza Assunção - Frontend Engineer"
-    />
+    <!-- Só o nome: og:site_name identifica o site, não o cargo. Com o cargo
+         aqui, o valor estático contradizia o padrão do useSEO e aparecia
+         desatualizado no card de quem compartilha o link. -->
+    <meta property="og:site_name" content="Davy de Souza Assunção" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />

@@ -37,10 +37,9 @@ export const StructuredData: React.FC<StructuredDataProps> = ({
         CONTACTS.MEDIUM,
         CONTACTS.INSTAGRAM,
       ],
-      jobTitle:
-        locale === "pt-BR"
-          ? "Senior Frontend Engineer"
-          : "Senior Frontend Engineer",
+      /* O cargo oficial, igual ao do LinkedIn e ao do currículo. Não varia
+         com o idioma: era um ternário com os dois ramos iguais. */
+      jobTitle: "Senior Software Engineer",
       worksFor: {
         "@type": "Organization",
         name: "Fretebras",
