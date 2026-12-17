@@ -2,8 +2,9 @@
 export const CONTACT_SECTION_ID = "contact";
 
 export const CONTACTS = {
-  LINKEDIN:
-    "https://www.linkedin.com/in/davy-de-souza-assun%C3%A7%C3%A3o-0b7483180",
+  /* URL personalizada do perfil. A anterior era o slug gerado pelo LinkedIn,
+     com o nome percent-encoded e um sufixo numérico. */
+  LINKEDIN: "https://www.linkedin.com/in/davysz",
   INSTAGRAM: "https://instagram.com/davy_sz",
   GITHUB: "https://github.com/davysz",
   /** E.164, que é o formato aceito por `tel:` e pelo schema.org. */
@@ -41,7 +42,7 @@ Micro Frontends, BFFs, shared SDKs and observability.
     🔗 github.com/davysz
 
     %c💬 Up for a chat about frontend architecture, platforms or observability?
-    💌 linkedin.com/in/davy-de-souza-assuncao-0b7483180
+    💌 linkedin.com/in/davysz
 
     %cThanks for stopping by! ☕🚀`;
 
